@@ -1,12 +1,12 @@
 {
   "network": "localhost",
   "chainId": 31337,
-  "contract": "0xa513E6E4b8f2a923D98304ec87F64353C4D5C853",
+  "contract": "0x5FbDB2315678afecb367f032d93F642f64180aa3",
   "chairperson": "0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266",
-  "deployTx": "0xfb12739f929febc03085a0bd70a7d8020ceb3c6101278382c2d3c4712cdffff3",
-  "block": 13,
+  "deployTx": "0xdd5285227d9ad07b40d361f6bdbb9333cbabe4fa26f3f3e91f9fb96ee4dd43e7",
+  "block": 1,
   "gasUsed": "1272660",
-  "deadline": "2026-12-05T14:31:19.000Z",
+  "deadline": "2026-12-05T18:15:43.000Z",
   "options": [
     "Ahmed",
     "Sara",
