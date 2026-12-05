@@ -1,0 +1,19 @@
+{
+  "name": "tp4-voting",
+  "version": "1.0.0",
+  "description": "TP4 - Multi-option voting smart contract (Solidity + Hardhat)",
+  "private": true,
+  "scripts": {
+    "compile": "hardhat compile",
+    "test": "hardhat test",
+    "test:gas": "REPORT_GAS=true hardhat test",
+    "gas:options": "hardhat run scripts/gas-by-options.js",
+    "node": "hardhat node",
+    "deploy:local": "hardhat run scripts/deploy.js --network localhost",
+    "demo:local": "hardhat run scripts/demo.js --network localhost"
+  },
+  "devDependencies": {
+    "@nomicfoundation/hardhat-toolbox": "^6.1.2",
+    "hardhat": "^2.30.0"
+  }
+}

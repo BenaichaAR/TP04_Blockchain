@@ -1,0 +1,1631 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TP4 · الجزء 1 — Solidity و Remix من الصفر</title>
+<style>
+  :root {
+    --bg: #0e1120;
+    --panel: #161a2d;
+    --panel-2: #1d2240;
+    --border: #2a3052;
+    --text: #e6e8f2;
+    --muted: #9aa1bd;
+    --accent: #8b9bff;
+    --teal: #2dd4bf;
+    --orange: #f5a524;
+    --blue: #38bdf8;
+    --red: #f87171;
+    --green: #34d399;
+    --code-bg: #0a0d19;
+    --radius: 14px;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: "Noto Kufi Arabic", "Noto Naskh Arabic", "Segoe UI", Tahoma, sans-serif;
+    line-height: 1.85;
+    font-size: 16px;
+  }
+  a { color: var(--accent); }
+  code, pre, kbd, .mono {
+    font-family: "JetBrains Mono", "Fira Code", ui-monospace, Consolas, monospace;
+  }
+  :not(pre) > code {
+    direction: ltr;
+    unicode-bidi: isolate;
+    background: var(--panel-2);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 1px 6px;
+    font-size: .88em;
+    color: #ffd58a;
+  }
+
+  /* ---------- layout ---------- */
+  .layout { display: grid; grid-template-columns: 270px 1fr; min-height: 100vh; }
+  .layout > * { min-width: 0; }
+  nav.toc {
+    position: sticky; top: 0; height: 100vh; overflow-y: auto;
+    background: var(--panel); border-left: 1px solid var(--border);
+    padding: 22px 16px;
+  }
+  nav.toc .brand { font-weight: 800; font-size: 1.05rem; margin-bottom: 4px; }
+  nav.toc .sub { color: var(--muted); font-size: .8rem; margin-bottom: 18px; }
+  nav.toc ol { list-style: none; padding: 0; margin: 0; counter-reset: toc; }
+  nav.toc li { counter-increment: toc; }
+  nav.toc a {
+    display: flex; gap: 10px; align-items: center;
+    padding: 7px 10px; border-radius: 9px;
+    color: var(--muted); text-decoration: none; font-size: .9rem;
+  }
+  nav.toc a::before {
+    content: counter(toc);
+    min-width: 24px; height: 24px; border-radius: 50%;
+    display: grid; place-items: center;
+    background: var(--panel-2); font-size: .75rem; color: var(--muted);
+  }
+  nav.toc a:hover { background: var(--panel-2); color: var(--text); }
+  nav.toc a.active { background: rgba(139,155,255,.15); color: var(--text); }
+  nav.toc a.active::before { background: var(--accent); color: #0e1120; font-weight: 700; }
+
+  main { padding: 0 40px 80px; max-width: 1040px; width: 100%; }
+  section { padding-top: 56px; }
+  h1 { font-size: 2.1rem; line-height: 1.4; margin: 0 0 10px; }
+  h2 {
+    font-size: 1.55rem; margin: 0 0 18px; padding-bottom: 10px;
+    border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; gap: 12px;
+  }
+  h2 .num {
+    background: var(--accent); color: #0e1120; font-size: .95rem;
+    width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center;
+  }
+  h3 { font-size: 1.15rem; margin: 26px 0 10px; color: #cdd3ff; }
+  p { margin: 8px 0 12px; }
+  .muted { color: var(--muted); }
+
+  /* ---------- hero ---------- */
+  .hero {
+    margin-top: 32px; padding: 34px; border-radius: 22px;
+    background:
+      radial-gradient(800px 300px at 100% 0%, rgba(139,155,255,.25), transparent 60%),
+      radial-gradient(600px 300px at 0% 100%, rgba(45,212,191,.18), transparent 60%),
+      var(--panel);
+    border: 1px solid var(--border);
+  }
+  .hero .tag {
+    display: inline-block; font-size: .8rem; padding: 3px 12px; border-radius: 999px;
+    background: rgba(45,212,191,.15); color: var(--teal); margin-bottom: 12px;
+  }
+  .hero p { color: #c9cde0; font-size: 1.05rem; }
+  .steps-mini { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
+  .steps-mini span {
+    font-size: .82rem; padding: 4px 12px; border-radius: 999px;
+    border: 1px solid var(--border); background: var(--panel-2);
+  }
+  .steps-mini span.on { border-color: var(--teal); color: var(--teal); }
+
+  /* ---------- cards & grids ---------- */
+  .grid { display: grid; gap: 14px; }
+  .g2 { grid-template-columns: repeat(2, 1fr); }
+  .g3 { grid-template-columns: repeat(3, 1fr); }
+  .card {
+    background: var(--panel); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 18px 20px;
+  }
+  .card h4 { margin: 0 0 6px; font-size: 1.02rem; display: flex; gap: 8px; align-items: center; }
+  .card p { margin: 4px 0; color: #c9cde0; font-size: .95rem; }
+  .card .emoji { font-size: 1.4rem; }
+
+  .callout {
+    border-radius: 12px; padding: 14px 18px; margin: 16px 0;
+    border: 1px solid var(--border); background: var(--panel);
+    border-right: 4px solid var(--accent);
+  }
+  .callout.tip { border-right-color: var(--teal); }
+  .callout.warn { border-right-color: var(--orange); }
+  .callout.prof { border-right-color: #c084fc; background: rgba(192,132,252,.07); }
+  .callout .title { font-weight: 700; margin-bottom: 4px; }
+  .callout.prof .en {
+    direction: ltr; text-align: left; font-style: italic; color: #e9d5ff;
+    font-family: Georgia, "Times New Roman", serif; margin-top: 6px;
+  }
+
+  /* ---------- tables ---------- */
+  .table-wrap { overflow-x: auto; margin: 12px 0 18px; }
+  table { width: 100%; border-collapse: collapse; font-size: .93rem; }
+  th, td { padding: 10px 12px; border-bottom: 1px solid var(--border); text-align: right; vertical-align: top; }
+  th { background: var(--panel-2); color: #cdd3ff; font-weight: 700; }
+  tr:hover td { background: rgba(255,255,255,.02); }
+  td.ltr, th.ltr { direction: ltr; text-align: left; }
+  .ok { color: var(--green); font-weight: 700; }
+  .bad { color: var(--red); font-weight: 700; }
+
+  /* ---------- code ---------- */
+  .code-box { position: relative; margin: 12px 0 16px; }
+  pre {
+    direction: ltr; text-align: left; margin: 0;
+    background: var(--code-bg); border: 1px solid var(--border); border-radius: 12px;
+    padding: 16px 18px; overflow-x: auto; font-size: .86rem; line-height: 1.7;
+  }
+  pre .c { color: #6b7393; font-style: italic; }
+  pre .s { color: #a5e3a0; }
+  pre .k { color: #c792ea; }
+  pre .t { color: #7fd1ff; }
+  pre .g { color: #ffcb6b; }
+  pre .n { color: #f78c6c; }
+  .copy-btn {
+    position: absolute; top: 10px; left: 10px;
+    background: var(--panel-2); color: var(--muted); border: 1px solid var(--border);
+    border-radius: 8px; padding: 3px 10px; font-size: .78rem; cursor: pointer;
+  }
+  .copy-btn:hover { color: var(--text); }
+
+  /* ---------- flow ---------- */
+  .flow { display: flex; flex-wrap: wrap; align-items: stretch; gap: 8px; margin: 16px 0; }
+  .flow .node {
+    flex: 1 1 140px; background: var(--panel); border: 1px solid var(--border);
+    border-radius: 12px; padding: 12px; text-align: center; font-size: .88rem;
+  }
+  .flow .node b { display: block; font-size: 1.4rem; }
+  .flow .arrow { align-self: center; color: var(--accent); font-size: 1.4rem; }
+
+  /* ---------- remix map ---------- */
+  .remix-map {
+    display: grid; grid-template-columns: 1fr 2fr; grid-template-rows: auto auto;
+    gap: 8px; direction: ltr; margin: 16px 0;
+  }
+  .remix-map div {
+    border: 2px dashed var(--border); border-radius: 12px; padding: 14px;
+    direction: rtl; text-align: right; font-size: .9rem; background: var(--panel);
+  }
+  .remix-map .z1 { border-color: var(--teal); }
+  .remix-map .z2 { border-color: var(--orange); grid-row: 2; }
+  .remix-map .z3 { grid-column: 2; grid-row: 1; border-color: var(--muted); }
+  .remix-map .z4 { grid-column: 2; grid-row: 2; border-color: var(--blue); }
+  .remix-map b { display: block; font-size: 1rem; margin-bottom: 4px; }
+
+  .stepper { counter-reset: st; list-style: none; padding: 0; margin: 12px 0; }
+  .stepper > li {
+    counter-increment: st; position: relative;
+    padding: 14px 58px 14px 16px; margin-bottom: 10px;
+    background: var(--panel); border: 1px solid var(--border); border-radius: 12px;
+  }
+  .stepper > li::before {
+    content: counter(st); position: absolute; right: 14px; top: 14px;
+    width: 30px; height: 30px; border-radius: 9px; display: grid; place-items: center;
+    background: var(--teal); color: #0e1120; font-weight: 800;
+  }
+  .stepper > li b.t { display: block; margin-bottom: 4px; }
+
+  .pill { display: inline-block; padding: 1px 10px; border-radius: 999px; font-size: .8rem; font-weight: 700; }
+  .pill.orange { background: rgba(245,165,36,.15); color: var(--orange); }
+  .pill.blue { background: rgba(56,189,248,.15); color: var(--blue); }
+  .pill.green { background: rgba(52,211,153,.15); color: var(--green); }
+  .pill.red { background: rgba(248,113,113,.15); color: var(--red); }
+
+  /* ---------- timeline ---------- */
+  .timeline { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin: 14px 0; }
+  .timeline .ph {
+    background: var(--panel); border: 1px solid var(--border); border-radius: 12px;
+    padding: 12px; font-size: .86rem; border-top: 4px solid var(--accent);
+  }
+  .timeline .ph:nth-child(2) { border-top-color: var(--teal); }
+  .timeline .ph:nth-child(3) { border-top-color: var(--orange); }
+  .timeline .ph:nth-child(4) { border-top-color: var(--red); }
+  .timeline .ph:nth-child(5) { border-top-color: var(--green); }
+  .timeline .ph b { display: block; font-size: .95rem; margin-bottom: 4px; }
+
+  /* ---------- hex decoder ---------- */
+  .tool { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin: 10px 0; }
+  input[type=text], input[type=number], select {
+    background: var(--code-bg); color: var(--text); border: 1px solid var(--border);
+    border-radius: 9px; padding: 8px 12px; font: inherit; font-size: .9rem;
+  }
+  input.mono { direction: ltr; text-align: left; }
+  .result-box {
+    padding: 8px 14px; border-radius: 9px; background: rgba(52,211,153,.12);
+    color: var(--green); font-weight: 700; direction: ltr; min-width: 120px;
+  }
+
+  /* ---------- simulator ---------- */
+  .sim { display: grid; grid-template-columns: 1.1fr 1fr; gap: 14px; margin-top: 14px; }
+  .sim .panel { background: var(--panel); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px; }
+  .sim .panel h4 { margin: 0 0 10px; font-size: .95rem; color: #cdd3ff; }
+  .accounts { display: flex; flex-wrap: wrap; gap: 6px; }
+  .acc-btn {
+    background: var(--panel-2); color: var(--text); border: 1px solid var(--border);
+    border-radius: 10px; padding: 6px 10px; cursor: pointer; font: inherit; font-size: .82rem; text-align: center;
+  }
+  .acc-btn small { display: block; color: var(--muted); direction: ltr; font-size: .7rem; }
+  .acc-btn.active { border-color: var(--teal); background: rgba(45,212,191,.12); }
+  .fn-row { display: flex; gap: 8px; align-items: center; margin: 8px 0; flex-wrap: wrap; }
+  .fn-row input, .fn-row select { flex: 1 1 120px; min-width: 0; }
+  .fn {
+    min-width: 128px; border: 0; border-radius: 9px; padding: 8px 12px; cursor: pointer;
+    font-family: ui-monospace, Consolas, monospace; font-size: .82rem; font-weight: 700; color: #1a1300;
+  }
+  .fn.write { background: var(--orange); }
+  .fn.read { background: var(--blue); color: #04131c; }
+  .fn.util { background: var(--panel-2); color: var(--text); border: 1px solid var(--border); }
+  .fn:disabled { opacity: .5; cursor: not-allowed; }
+  .state-chips { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
+  .bar-row { display: grid; grid-template-columns: 90px 1fr 36px; gap: 8px; align-items: center; margin: 6px 0; font-size: .88rem; }
+  .bar { height: 12px; background: var(--panel-2); border-radius: 999px; overflow: hidden; }
+  .bar > i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, var(--teal), var(--accent)); transition: width .3s; }
+  .voters td { padding: 6px 8px; font-size: .84rem; }
+  .terminal {
+    grid-column: 1 / -1; background: var(--code-bg); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 12px; height: 320px; overflow-y: auto;
+    direction: ltr; text-align: left; font-family: ui-monospace, Consolas, monospace; font-size: .8rem;
+  }
+  .terminal .line { padding: 7px 10px; border-radius: 8px; margin-bottom: 6px; background: #11152a; }
+  .terminal .line.ok { border-left: 3px solid var(--green); }
+  .terminal .line.err { border-left: 3px solid var(--red); background: rgba(248,113,113,.06); }
+  .terminal .line.call { border-left: 3px solid var(--blue); }
+  .terminal .line.info { border-left: 3px solid var(--muted); color: var(--muted); }
+  .terminal .why { direction: rtl; text-align: right; color: #fca5a5; font-family: "Noto Kufi Arabic", Tahoma, sans-serif; margin-top: 3px; }
+  .terminal .ev { color: #c4b5fd; }
+  .terminal .out { color: var(--blue); }
+
+  /* ---------- Q&A ---------- */
+  details {
+    background: var(--panel); border: 1px solid var(--border); border-radius: 12px;
+    margin-bottom: 8px; padding: 0 16px;
+  }
+  details summary {
+    cursor: pointer; padding: 13px 0; font-weight: 700; list-style: none;
+    display: flex; justify-content: space-between; gap: 10px;
+  }
+  details summary::-webkit-details-marker { display: none; }
+  details summary::after { content: "+"; color: var(--accent); font-size: 1.3rem; line-height: 1; }
+  details[open] summary::after { content: "−"; }
+  details .ans { padding-bottom: 14px; color: #c9cde0; }
+  details .en {
+    direction: ltr; text-align: left; font-style: italic; color: #e9d5ff;
+    font-family: Georgia, serif; border-top: 1px dashed var(--border); padding-top: 8px; margin-top: 8px;
+  }
+  .toolbar { display: flex; gap: 8px; margin-bottom: 12px; flex-wrap: wrap; }
+
+  /* ---------- checklist ---------- */
+  .progress { height: 10px; background: var(--panel-2); border-radius: 999px; overflow: hidden; margin: 8px 0 16px; }
+  .progress > i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, var(--teal), var(--green)); transition: width .3s; }
+  .checklist { list-style: none; padding: 0; margin: 0; }
+  .checklist li {
+    display: flex; gap: 12px; align-items: flex-start; padding: 10px 14px; margin-bottom: 6px;
+    background: var(--panel); border: 1px solid var(--border); border-radius: 10px;
+  }
+  .checklist input { width: 18px; height: 18px; margin-top: 6px; accent-color: var(--green); }
+  .checklist li.done { opacity: .6; }
+  .checklist li.done label { text-decoration: line-through; }
+
+  .demo-row { display: grid; grid-template-columns: 110px 1fr; gap: 14px; padding: 12px 0; border-bottom: 1px solid var(--border); }
+  .demo-row .time { color: var(--teal); font-weight: 800; direction: ltr; text-align: right; }
+
+  footer { margin-top: 60px; color: var(--muted); font-size: .85rem; text-align: center; }
+
+  @media (max-width: 980px) {
+    .layout { grid-template-columns: 1fr; }
+    nav.toc { position: static; height: auto; border-left: 0; border-bottom: 1px solid var(--border); }
+    nav.toc ol { display: flex; flex-wrap: wrap; gap: 4px; }
+    main { padding: 0 18px 60px; }
+    .g2, .g3, .sim, .timeline { grid-template-columns: 1fr; }
+  }
+  @media print {
+    nav.toc, .copy-btn, .toolbar, #sim { display: none; }
+    .layout { grid-template-columns: 1fr; }
+    body { background: #fff; color: #000; }
+    details { break-inside: avoid; }
+    details .ans { display: block; }
+  }
+</style>
+</head>
+<body>
+<div class="layout">
+
+<!-- ================================================================ -->
+<nav class="toc" aria-label="المحتويات">
+  <div class="brand">🗳️ TP4 · الجزء 1</div>
+  <div class="sub">Solidity + Remix من الصفر</div>
+  <ol>
+    <li><a href="#intro">ماذا نبني؟</a></li>
+    <li><a href="#basics">المفاهيم الأساسية</a></li>
+    <li><a href="#tx-life">رحلة معاملة</a></li>
+    <li><a href="#solidity">أساسيات Solidity</a></li>
+    <li><a href="#contract">عقدنا قطعةً قطعة</a></li>
+    <li><a href="#full-code">الكود الكامل</a></li>
+    <li><a href="#lifecycle">دورة حياة الانتخابات</a></li>
+    <li><a href="#remix">Remix: الواجهة والخطوات</a></li>
+    <li><a href="#terminal">قراءة الـ Terminal</a></li>
+    <li><a href="#cheats">محاولات الغش</a></li>
+    <li><a href="#sim">المحاكي التفاعلي</a></li>
+    <li><a href="#gas">الغاز (Gas)</a></li>
+    <li><a href="#security">الأمان باختصار</a></li>
+    <li><a href="#qa">أسئلة الأستاذ</a></li>
+    <li><a href="#demo">سيناريو العرض</a></li>
+    <li><a href="#glossary">القاموس</a></li>
+    <li><a href="#checklist">قائمة الإنهاء</a></li>
+  </ol>
+</nav>
+
+<main>
+
+<!-- ================================================================ -->
+<section id="intro">
+  <div class="hero">
+    <span class="tag">TP4 — Multi-option voting smart contract</span>
+    <h1>عقد ذكي للتصويت: من الصفر حتى تشرحه للأستاذ</h1>
+    <p>
+      هذا الملف يشرح <b>الجزء الأول</b> من التبي: كتابة العقد بلغة <b>Solidity</b> وتجربته في <b>Remix</b>.
+      اقرأه بالترتيب، جرّب المحاكي في القسم 11، ثم راجع أسئلة الأستاذ في القسم 14.
+    </p>
+    <div class="steps-mini">
+      <span class="on">1. Remix ✔</span>
+      <span class="on">2. تجربة الحسابات ✔</span>
+      <span class="on">3. اختبارات Hardhat ✔</span>
+      <span class="on">4. جدول الغاز ✔</span>
+      <span class="on">5. نشر محلي ✔</span>
+      <span class="on">6. مراجعة أمنية ✔</span>
+    </div>
+  </div>
+
+  <h2 style="margin-top:36px"><span class="num">1</span> ماذا نبني؟</h2>
+  <p>
+    تخيّل <b>صندوق انتخاب زجاجياً</b> يحرسه <b>روبوت</b> لا يمكن رشوته. الروبوت عنده قواعد مكتوبة لا يخالفها أبداً،
+    والصندوق من زجاج فالكل يرى العدد. هذا الروبوت هو <b>العقد الذكي</b>، والزجاج هو <b>البلوكشين</b>.
+  </p>
+  <div class="grid g3">
+    <div class="card"><h4><span class="emoji">👨‍🏫</span> الرئيس (chairperson)</h4><p>ينشر العقد، يضيف الخيارات، ويسجّل الناخبين.</p></div>
+    <div class="card"><h4><span class="emoji">🧑‍🎓</span> الناخب المسجّل</h4><p>يصوّت <b>مرة واحدة فقط</b>، و<b>قبل الموعد النهائي</b>.</p></div>
+    <div class="card"><h4><span class="emoji">🌍</span> أي شخص</h4><p>يقرأ النتائج ويعرف الفائز، مجاناً.</p></div>
+  </div>
+
+  <h3>ما يطلبه التبي من العقد</h3>
+  <div class="table-wrap"><table>
+    <tr><th>المطلوب</th><th>في عقدنا</th></tr>
+    <tr><td>Solidity <code>^0.8.20</code></td><td><code>pragma solidity ^0.8.20;</code> <span class="ok">✔</span></td></tr>
+    <tr><td>State: الخيارات، المسجّلون، من صوّت، العدد، الموعد، الرئيس</td><td><code>options</code>، <code>isRegistered</code>، <code>hasVoted</code>، <code>voteCount</code>، <code>deadline</code>، <code>chairperson</code> <span class="ok">✔</span></td></tr>
+    <tr><td>الدوال</td><td><code>addOption</code>، <code>registerVoter</code>، <code>vote</code>، <code>getResults</code>، <code>winner</code> <span class="ok">✔</span> (+ <code>closeVoting</code>)</td></tr>
+    <tr><td>Modifiers</td><td><code>onlyChairperson</code>، <code>beforeDeadline</code> <span class="ok">✔</span></td></tr>
+    <tr><td>Events</td><td><code>VoterRegistered</code>، <code>Voted</code>، <code>VotingClosed</code> <span class="ok">✔</span></td></tr>
+    <tr><td>أخطاء: تصويت مزدوج، غير مسجّل، خيار خاطئ، بعد الموعد</td><td><code>AlreadyVoted</code>، <code>NotRegistered</code>، <code>InvalidOption</code>، <code>DeadlinePassed</code> <span class="ok">✔</span></td></tr>
+  </table></div>
+</section>
+
+<!-- ================================================================ -->
+<section id="basics">
+  <h2><span class="num">2</span> المفاهيم الأساسية (قبل أي كود)</h2>
+  <div class="grid g2">
+    <div class="card">
+      <h4><span class="emoji">⛓️</span> Blockchain</h4>
+      <p>دفتر حسابات مشترك بين آلاف الحواسيب. كل صفحة فيه اسمها <b>كتلة (block)</b>، وكل كتلة مربوطة بالتي قبلها بالـ hash، فلا يمكن تعديل الماضي دون أن يلاحظ الجميع.</p>
+    </div>
+    <div class="card">
+      <h4><span class="emoji">💎</span> Ethereum</h4>
+      <p>بلوكشين لا يخزّن أرصدة فقط، بل <b>برامج</b> أيضاً. هذه البرامج تعمل داخل آلة افتراضية اسمها <b>EVM</b> (Ethereum Virtual Machine) موجودة عند كل عقدة.</p>
+    </div>
+    <div class="card">
+      <h4><span class="emoji">🤖</span> Smart contract (عقد ذكي)</h4>
+      <p>برنامج منشور على البلوكشين: له <b>عنوان</b>، و<b>بيانات</b> محفوظة (state)، و<b>دوال</b> يستدعيها الناس. بعد النشر لا يمكن تغيير كوده.</p>
+    </div>
+    <div class="card">
+      <h4><span class="emoji">🔑</span> Account و Address</h4>
+      <p>كل مستخدم عنده <b>مفتاح خاص</b> (سرّي) و<b>عنوان</b> عام مثل <code>0x5B38...eddC4</code>. يوقّع معاملاته بالمفتاح الخاص (ECDSA على secp256k1، نفس ما فعلناه في TP2).</p>
+    </div>
+    <div class="card">
+      <h4><span class="emoji">✍️</span> Transaction (معاملة)</h4>
+      <p>طلب <b>يغيّر</b> شيئاً في البلوكشين (تصويت، تسجيل...). يحتاج توقيعاً، يدخل في كتلة، و<b>يكلّف غازاً</b>.</p>
+      <p><span class="pill orange">زر برتقالي في Remix</span></p>
+    </div>
+    <div class="card">
+      <h4><span class="emoji">👀</span> Call (قراءة)</h4>
+      <p>طلب <b>يقرأ</b> فقط (النتائج، الفائز). لا يغيّر شيئاً، لا يدخل في كتلة، و<b>مجاني</b> من الخارج.</p>
+      <p><span class="pill blue">زر أزرق في Remix</span></p>
+    </div>
+    <div class="card">
+      <h4><span class="emoji">⛽</span> Gas</h4>
+      <p>"وقود" الحساب. كل عملية في الـ EVM لها ثمن بالغاز (جمع، كتابة في الذاكرة...). يمنع البرامج اللانهائية ويدفع للمُعدّنين/المصادقين.</p>
+    </div>
+    <div class="card">
+      <h4><span class="emoji">🧪</span> Remix VM</h4>
+      <p>بلوكشين <b>وهمي داخل المتصفح</b>. فيه حسابات جاهزة، كل واحد عنده 100 ETH وهمية. مثالي للتجربة: لا تثبيت ولا مال حقيقي.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ================================================================ -->
+<section id="tx-life">
+  <h2><span class="num">3</span> رحلة معاملة: ماذا يحدث عندما يصوّت علي؟</h2>
+  <div class="flow">
+    <div class="node"><b>🧑‍🎓</b>علي يضغط <code>vote(1)</code></div>
+    <div class="arrow">←</div>
+    <div class="node"><b>✍️</b>يوقّع المعاملة بمفتاحه الخاص</div>
+    <div class="arrow">←</div>
+    <div class="node"><b>📮</b>تُرسل للشبكة وتنتظر في الـ mempool</div>
+    <div class="arrow">←</div>
+    <div class="node"><b>📦</b>تدخل في كتلة جديدة</div>
+    <div class="arrow">←</div>
+    <div class="node"><b>⚙️</b>الـ EVM تنفّذ <code>vote</code></div>
+    <div class="arrow">←</div>
+    <div class="node"><b>✅ / ❌</b>نجاح: الحالة تتغيّر + حدث <code>Voted</code><br>فشل: <b>revert</b> فلا شيء يتغيّر</div>
+  </div>
+  <div class="callout tip">
+    <div class="title">💡 لماذا لا يستطيع أحد التصويت باسم علي؟</div>
+    العقد يعرف المُرسل من خلال <code>msg.sender</code>، والشبكة تحسبه من <b>التوقيع</b>. لتزوير التوقيع تحتاج المفتاح الخاص لعلي، وهذا مستحيل عملياً.
+  </div>
+  <div class="callout prof">
+    <div class="title">🎓 جملة للأستاذ</div>
+    <div class="en">"msg.sender cannot be forged: it is derived from the ECDSA signature of the transaction, so only the owner of the private key can vote from that address."</div>
+  </div>
+</section>
+
+<!-- ================================================================ -->
+<section id="solidity">
+  <h2><span class="num">4</span> أساسيات Solidity التي استعملناها</h2>
+  <p>Solidity لغة تشبه JavaScript و C++. هذه كل المفاهيم الموجودة في عقدنا، ولا شيء غيرها:</p>
+
+  <div class="table-wrap"><table>
+    <tr><th>المفهوم</th><th class="ltr">Syntax</th><th>معناه</th></tr>
+    <tr><td>رخصة + إصدار</td><td class="ltr"><code>pragma solidity ^0.8.20;</code></td><td>أي compiler من 0.8.20 فما فوق (أقل من 0.9). منذ 0.8 الـ overflow يُكتشف تلقائياً.</td></tr>
+    <tr><td>العقد</td><td class="ltr"><code>contract Voting { }</code></td><td>مثل <code>class</code>: يجمع البيانات والدوال.</td></tr>
+    <tr><td>أنواع بسيطة</td><td class="ltr"><code>address</code> · <code>uint256</code> · <code>bool</code> · <code>string</code></td><td>عنوان حساب · عدد صحيح موجب (256 bit) · صح/خطأ · نص.</td></tr>
+    <tr><td>struct</td><td class="ltr"><code>struct Option { string name; uint256 voteCount; }</code></td><td>نوع مركّب، مثل object صغير.</td></tr>
+    <tr><td>مصفوفة</td><td class="ltr"><code>Option[] options;</code></td><td>قائمة تكبر بـ <code>push</code>، ونقرأ عنصراً بـ <code>options[i]</code>.</td></tr>
+    <tr><td>mapping</td><td class="ltr"><code>mapping(address =&gt; bool)</code></td><td>جدول "مفتاح ← قيمة" مثل dictionary. كل مفتاح غير موجود قيمته الافتراضية <code>false</code>. البحث فيه فوري، بلا حلقة.</td></tr>
+    <tr><td>public</td><td class="ltr"><code>address public chairperson;</code></td><td>Solidity يصنع تلقائياً دالة قراءة بنفس الاسم، لهذا ترى زراً أزرق <code>chairperson</code> في Remix.</td></tr>
+    <tr><td>constructor</td><td class="ltr"><code>constructor(uint256 d) { }</code></td><td>يُنفَّذ <b>مرة واحدة فقط</b> لحظة النشر (Deploy).</td></tr>
+    <tr><td>msg.sender</td><td class="ltr"><code>msg.sender</code></td><td>عنوان من استدعى الدالة الآن.</td></tr>
+    <tr><td>block.timestamp</td><td class="ltr"><code>block.timestamp</code></td><td>وقت الكتلة الحالية بالثواني (Unix time).</td></tr>
+    <tr><td>external / public</td><td class="ltr"><code>function vote(...) external</code></td><td><code>external</code>: تُستدعى من الخارج فقط. <code>public</code>: من الخارج ومن داخل العقد (لهذا <code>winner</code> هي public، لأن <code>closeVoting</code> تستدعيها).</td></tr>
+    <tr><td>view</td><td class="ltr"><code>function winner() public view</code></td><td>تقرأ فقط ولا تغيّر شيئاً، فهي مجانية من الخارج.</td></tr>
+    <tr><td>calldata / memory</td><td class="ltr"><code>string calldata name</code></td><td>أين تُحفظ البيانات المؤقتة. <code>calldata</code>: للقراءة فقط وأرخص. <code>memory</code>: نسخة مؤقتة قابلة للتعديل.</td></tr>
+    <tr><td>modifier</td><td class="ltr"><code>modifier onlyChairperson() { ...; _; }</code></td><td>شرط يُلصق بالدالة. الرمز <code>_;</code> معناه "هنا يُنفَّذ جسم الدالة".</td></tr>
+    <tr><td>event / emit</td><td class="ltr"><code>emit Voted(msg.sender, id);</code></td><td>إعلان علني يُسجَّل في الـ logs. الواجهات تستمع له.</td></tr>
+    <tr><td>indexed</td><td class="ltr"><code>address indexed voter</code></td><td>يجعل الحقل <b>قابلاً للبحث</b> (يوضع في الـ topics).</td></tr>
+    <tr><td>custom error / revert</td><td class="ltr"><code>error AlreadyVoted();</code><br><code>revert AlreadyVoted();</code></td><td>يوقف التنفيذ <b>ويلغي كل التغييرات</b>. أرخص وأوضح من <code>require("text")</code>.</td></tr>
+  </table></div>
+</section>
+
+<!-- ================================================================ -->
+<section id="contract">
+  <h2><span class="num">5</span> عقدنا قطعةً قطعة</h2>
+  <p>العقد مقسّم إلى أقسام بعناوين واضحة. هذا كل قسم مع شرحه.</p>
+
+  <h3>أ. الرأس</h3>
+  <div class="code-box"><pre><code class="sol">// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.20;
+
+contract Voting {
+    ...
+}</code></pre></div>
+  <p>السطر الأول رخصة الكود (مطلوب كعرف). الثاني إصدار الـ compiler. ثم العقد نفسه.</p>
+
+  <h3>ب. البيانات (State) — ما يتذكّره العقد للأبد</h3>
+  <div class="code-box"><pre><code class="sol">struct Option {
+    string name;
+    uint256 voteCount;
+}
+
+address public chairperson;
+uint256 public deadline; // unix timestamp (seconds)
+bool public closed;
+
+Option[] public options;
+mapping(address =&gt; bool) public isRegistered;
+mapping(address =&gt; bool) public hasVoted;</code></pre></div>
+  <div class="table-wrap"><table>
+    <tr><th>المتغيّر</th><th>دوره</th></tr>
+    <tr><td><code>chairperson</code></td><td>عنوان الرئيس (من نشر العقد).</td></tr>
+    <tr><td><code>deadline</code></td><td>لحظة نهاية التصويت بالثواني.</td></tr>
+    <tr><td><code>closed</code></td><td>هل أُعلنت النتيجة؟ يمنع الإغلاق مرتين.</td></tr>
+    <tr><td><code>options</code></td><td>قائمة الخيارات، كل واحد = اسم + عدد أصوات. رقم الخيار = موقعه في القائمة (0، 1، 2...).</td></tr>
+    <tr><td><code>isRegistered</code></td><td>"هل هذا العنوان مسجّل؟" ← قائمة الناخبين.</td></tr>
+    <tr><td><code>hasVoted</code></td><td>"هل صوّت هذا العنوان؟" ← يمنع التصويت المزدوج.</td></tr>
+  </table></div>
+  <div class="callout tip">
+    <div class="title">💡 لماذا mapping وليس قائمة للناخبين؟</div>
+    لأن السؤال "هل علي مسجّل؟" في mapping جوابه <b>فوري</b>. في قائمة يجب المرور على كل الأسماء بحلقة، وكلما كبرت القائمة غلا الغاز.
+  </div>
+
+  <h3>ج. الأحداث (Events) — الإعلانات العلنية</h3>
+  <div class="code-box"><pre><code class="sol">event VoterRegistered(address indexed voter);
+event Voted(address indexed voter, uint256 indexed optionId);
+event VotingClosed(string winnerName, uint256 winnerVotes);</code></pre></div>
+  <p>
+    كل حدث يُكتب في <b>logs</b> المعاملة. لا يستطيع العقد قراءتها، لكن أي تطبيق خارجي (موقع، تطبيق جوال) يستطيع الاستماع لها.
+    <code>indexed</code> تجعل الحقل قابلاً للبحث: "أعطني كل أصوات العنوان X".
+  </p>
+
+  <h3>د. الأخطاء (Errors) — 8 أسماء واضحة</h3>
+  <div class="code-box"><pre><code class="sol">error NotChairperson();      // لست الرئيس
+error NotRegistered();       // لست مسجّلاً
+error AlreadyRegistered();   // مسجّل من قبل
+error AlreadyVoted();        // صوّتّ من قبل
+error InvalidOption();       // رقم خيار غير موجود
+error DeadlinePassed();      // انتهى الوقت
+error DeadlineNotReached();  // لم ينتهِ الوقت بعد
+error AlreadyClosed();       // أُغلق من قبل</code></pre></div>
+  <div class="callout tip">
+    <div class="title">💡 لماذا custom errors وليس <code>require(cond, "message")</code>؟</div>
+    الخطأ المخصّص يُرسل كـ 4 bytes فقط (بصمة اسمه)، بينما النص يُخزَّن في كود العقد ويُرسل كاملاً، فهو <b>أغلى</b>. وأسماء الأخطاء أوضح في الاختبارات: <code>revertedWithCustomError(voting, "AlreadyVoted")</code>.
+  </div>
+
+  <h3>هـ. الـ Modifiers — الحرّاس</h3>
+  <div class="code-box"><pre><code class="sol">modifier onlyChairperson() {
+    if (msg.sender != chairperson) revert NotChairperson();
+    _;
+}
+
+modifier beforeDeadline() {
+    if (block.timestamp &gt;= deadline) revert DeadlinePassed();
+    _;
+}</code></pre></div>
+  <p>
+    الـ modifier شرط نعيد استعماله. نكتبه مرة، ونلصقه على أي دالة. الحارس يفحص أولاً، ثم <code>_;</code> تعني "إذا مرّ الفحص، نفّذ الدالة".
+    إذا ألصقنا اثنين <code>onlyChairperson beforeDeadline</code> يُفحصان <b>بالترتيب من اليسار لليمين</b>.
+  </p>
+
+  <h3>و. الإعداد — constructor, addOption, registerVoter</h3>
+  <div class="code-box"><pre><code class="sol">constructor(uint256 durationInSeconds) {
+    chairperson = msg.sender;
+    deadline = block.timestamp + durationInSeconds;
+}
+
+function addOption(string calldata name) external onlyChairperson beforeDeadline {
+    options.push(Option({name: name, voteCount: 0}));
+}
+
+function registerVoter(address voter) external onlyChairperson beforeDeadline {
+    if (isRegistered[voter]) revert AlreadyRegistered();
+
+    isRegistered[voter] = true;
+    emit VoterRegistered(voter);
+}</code></pre></div>
+  <ul>
+    <li><b>constructor:</b> من ينشر العقد يصبح الرئيس، والموعد = الآن + المدة. لهذا كتبنا <code>900</code> في Remix قبل Deploy.</li>
+    <li><b>addOption:</b> الرئيس فقط، قبل الموعد فقط، يضيف خياراً في آخر القائمة بـ 0 أصوات.</li>
+    <li><b>registerVoter:</b> الرئيس فقط، قبل الموعد فقط، يرفض التسجيل المكرّر، ثم يُعلن الحدث.</li>
+  </ul>
+
+  <h3>ز. قلب العقد — <code>vote</code></h3>
+  <div class="code-box"><pre><code class="sol">function vote(uint256 optionId) external beforeDeadline {
+    if (!isRegistered[msg.sender]) revert NotRegistered();    // 1. مسجّل؟
+    if (hasVoted[msg.sender]) revert AlreadyVoted();          // 2. لم يصوّت؟
+    if (optionId &gt;= options.length) revert InvalidOption();   // 3. الخيار موجود؟
+
+    hasVoted[msg.sender] = true;                              // 4. علّمه
+    options[optionId].voteCount += 1;                         // 5. زد الصوت
+    emit Voted(msg.sender, optionId);                         // 6. أعلن
+}</code></pre></div>
+  <p>النمط: <b>افحص أولاً، ثم غيّر، ثم أعلن</b> (Checks → Effects → Events). أربعة فحوص (الموعد + 3)، كلها قبل أي تغيير.</p>
+  <div class="callout warn">
+    <div class="title">⚠️ ترتيب الفحوص مهم (رأيناه في Remix)</div>
+    الغريب الذي صوّت لـ <code>vote(5)</code> حصل على <code>NotRegistered</code> وليس <code>InvalidOption</code>، لأن العقد أوقفه عند <b>الفحص الأول</b>. مثل حارس الباب: لا يسألك لمن ستصوّت قبل أن يتأكد أنك في القائمة.
+  </div>
+  <div class="callout tip">
+    <div class="title">💡 لماذا الخيار الأول رقمه 0؟</div>
+    المصفوفات في Solidity (كأغلب اللغات) تبدأ من 0. Ahmed = 0، Sara = 1، Yacine = 2. فإذا كان عندنا 3 خيارات، أي رقم ≥ 3 خاطئ: <code>optionId &gt;= options.length</code>.
+  </div>
+
+  <h3>ح. الإغلاق — <code>closeVoting</code></h3>
+  <div class="code-box"><pre><code class="sol">function closeVoting() external onlyChairperson {
+    if (block.timestamp &lt; deadline) revert DeadlineNotReached();
+    if (closed) revert AlreadyClosed();
+
+    closed = true;
+    (string memory name, uint256 votes) = winner();
+    emit VotingClosed(name, votes);
+}</code></pre></div>
+  <div class="callout tip">
+    <div class="title">💡 لماذا نحتاج دالة للإغلاق؟</div>
+    البلوكشين <b>لا يفعل شيئاً وحده</b>. لا يوجد "منبّه" يرنّ عند الموعد. العقد ينام حتى يستدعيه أحد. لهذا: التصويت يُرفض تلقائياً بعد الموعد (بفضل <code>beforeDeadline</code>)، لكن <b>إعلان</b> النتيجة (حدث <code>VotingClosed</code>) يحتاج أن يضغط أحد زراً.
+  </div>
+
+  <h3>ط. القراءة — مجانية</h3>
+  <div class="code-box"><pre><code class="sol">function optionCount() external view returns (uint256) {
+    return options.length;
+}
+
+function getResults() external view returns (Option[] memory) {
+    return options;
+}
+
+function winner() public view returns (string memory name, uint256 votes) {
+    for (uint256 i = 0; i &lt; options.length; i++) {
+        if (options[i].voteCount &gt; votes) {
+            votes = options[i].voteCount;
+            name = options[i].name;
+        }
+    }
+}</code></pre></div>
+  <ul>
+    <li><b>getResults:</b> كل الخيارات بأصواتها دفعة واحدة.</li>
+    <li><b>winner:</b> يمرّ على الخيارات ويحتفظ بالأكبر. نستعمل <code>&gt;</code> وليس <code>&gt;=</code>، فعند <b>التعادل يبقى الأول</b>. إذا لم يصوّت أحد يرجع <code>("", 0)</code>.</li>
+    <li>المتغيّرات <code>name</code> و<code>votes</code> مسمّاة في <code>returns</code>، فتُرجَع تلقائياً بدون <code>return</code>.</li>
+  </ul>
+</section>
+
+<!-- ================================================================ -->
+<section id="full-code">
+  <h2><span class="num">6</span> الكود الكامل — <code>contracts/Voting.sol</code></h2>
+  <div class="code-box">
+    <button class="copy-btn" data-copy="voting-src">نسخ 📋</button>
+    <pre><code id="full-code-view"></code></pre>
+  </div>
+</section>
+
+<!-- ================================================================ -->
+<section id="lifecycle">
+  <h2><span class="num">7</span> دورة حياة الانتخابات</h2>
+  <div class="timeline">
+    <div class="ph"><b>① Deploy</b>الرئيس ينشر العقد بمدة (مثلاً 900 ثانية). يبدأ العدّاد.</div>
+    <div class="ph"><b>② الإعداد</b><code>addOption</code> × 3<br><code>registerVoter</code> × N</div>
+    <div class="ph"><b>③ التصويت</b>كل ناخب مسجّل: <code>vote(id)</code> مرة واحدة.</div>
+    <div class="ph"><b>④ الموعد ⏰</b><code>block.timestamp ≥ deadline</code><br>كل كتابة تُرفض.</div>
+    <div class="ph"><b>⑤ الإغلاق</b><code>closeVoting</code> ← حدث <code>VotingClosed</code> مع الفائز.</div>
+  </div>
+  <div class="table-wrap"><table>
+    <tr><th>الدالة</th><th>من؟</th><th>قبل الموعد</th><th>بعد الموعد</th></tr>
+    <tr><td><code>addOption</code> <span class="pill orange">write</span></td><td>الرئيس</td><td class="ok">✔</td><td class="bad">✘ DeadlinePassed</td></tr>
+    <tr><td><code>registerVoter</code> <span class="pill orange">write</span></td><td>الرئيس</td><td class="ok">✔</td><td class="bad">✘ DeadlinePassed</td></tr>
+    <tr><td><code>vote</code> <span class="pill orange">write</span></td><td>ناخب مسجّل</td><td class="ok">✔ مرة واحدة</td><td class="bad">✘ DeadlinePassed</td></tr>
+    <tr><td><code>closeVoting</code> <span class="pill orange">write</span></td><td>الرئيس</td><td class="bad">✘ DeadlineNotReached</td><td class="ok">✔ مرة واحدة</td></tr>
+    <tr><td><code>getResults</code> / <code>winner</code> <span class="pill blue">read</span></td><td>أي شخص</td><td class="ok">✔ (المتصدّر الحالي)</td><td class="ok">✔ (النتيجة النهائية)</td></tr>
+  </table></div>
+</section>
+
+<!-- ================================================================ -->
+<section id="remix">
+  <h2><span class="num">8</span> Remix: الواجهة والخطوات</h2>
+  <p>Remix (<a href="https://remix.ethereum.org" target="_blank" rel="noopener">remix.ethereum.org</a>) هو محرّر في المتصفح: نكتب العقد، نترجمه، ننشره على بلوكشين وهمي، ونضغط أزراراً. <b>لم نبرمج أي واجهة</b>: Remix يصنع زراً لكل دالة تلقائياً من الـ ABI.</p>
+
+  <h3>خريطة الشاشة (4 مناطق)</h3>
+  <div class="remix-map">
+    <div class="z1"><b>① الحساب — من أنا؟</b>Environment: <code>Remix VM</code><br>Account 1 = الرئيس، 2 = علي...</div>
+    <div class="z3"><b>③ الكود</b><code>Voting.sol</code> — لا نلمسه أثناء التجربة.</div>
+    <div class="z2"><b>② الأزرار — ماذا أفعل؟</b><span class="pill orange">Transact</span> كتابة · <span class="pill blue">Call</span> قراءة</div>
+    <div class="z4"><b>④ Terminal — ماذا حدث؟</b>✅ أخضر = نجح · ❌ أحمر = رُفض (مع اسم الخطأ)</div>
+  </div>
+  <div class="callout tip">
+    <div class="title">🔁 كل العمل في Remix حلقة واحدة</div>
+    <b>①</b> اختر من يتصرّف ← <b>②</b> اضغط زراً ← <b>④</b> اقرأ النتيجة. وهذا بالضبط ما يفعله ملف الاختبارات:
+    <code>voting.connect(alice)</code> = تغيير الحساب، <code>.vote(1)</code> = الضغط على Transact، <code>revertedWithCustomError</code> = السطر الأحمر.
+  </div>
+
+  <h3>الحسابات التي استعملناها</h3>
+  <div class="table-wrap"><table>
+    <tr><th>الحساب</th><th>الدور</th><th class="ltr">Address</th></tr>
+    <tr><td>Account 1</td><td>👨‍🏫 الرئيس</td><td class="ltr"><code>0x5B38Da6a701c568545dCfcB03FcB875f56beddC4</code></td></tr>
+    <tr><td>Account 2</td><td>علي</td><td class="ltr"><code>0xAb8483F64d9C6d1EcF9b849Ae677dD3315835cb2</code></td></tr>
+    <tr><td>Account 3</td><td>مريم</td><td class="ltr"><code>0x4B20993Bc481177ec7E8f571ceCaE8A9e22C02db</code></td></tr>
+    <tr><td>Account 4</td><td>كريم</td><td class="ltr"><code>0x78731D3Ca6b7E34aC0F824c42a7cC18A495cabaB</code></td></tr>
+    <tr><td>Account 5</td><td>👤 غريب (غير مسجّل)</td><td class="ltr"><code>0x617F2E2fD72FD9D5503197092aC168c91465E7f2</code></td></tr>
+  </table></div>
+
+  <h3>الخطوات</h3>
+  <ol class="stepper">
+    <li><b class="t">إنشاء الملف</b>File Explorer ← <b>+</b> ← <code>Voting.sol</code> ← الصق الكود.</li>
+    <li><b class="t">Compile</b>أيقونة Solidity Compiler ← <b>Compile Voting.sol</b> ← علامة ✅ خضراء. الـ compiler حوّل Solidity إلى <b>bytecode</b> (لغة الـ EVM) + <b>ABI</b> (قائمة الدوال).</li>
+    <li><b class="t">Deploy</b>Deploy &amp; Run ← Environment: <code>Remix VM</code> ← Account 1 ← <code>durationInSeconds = 900</code> ← <b>Deploy</b>. العقد حصل على عنوان: <code>0x9D7f74d0C41E726EC95884E0e97Fa6129e3b5E99</code>.</li>
+    <li><b class="t">الخيارات</b>Account 1: <code>addOption("Ahmed")</code>، <code>("Sara")</code>، <code>("Yacine")</code>. تحقق: <code>getResults</code> ← <code>Ahmed,0,Sara,0,Yacine,0</code> <span class="ok">✔</span></li>
+    <li><b class="t">التسجيل</b>Account 1: <code>registerVoter</code> لعناوين علي، مريم، كريم. في logs: حدث <code>VoterRegistered</code> <span class="ok">✔</span></li>
+    <li><b class="t">التصويت</b>Account 2: <code>vote(1)</code> · Account 3: <code>vote(1)</code> · Account 4: <code>vote(0)</code>. النتيجة: <code>Ahmed,1,Sara,2,Yacine,0</code>، <code>winner</code> ← <code>Sara, 2</code> 🏆</li>
+    <li><b class="t">محاولات الغش</b>كلها رُفضت بالخطأ الصحيح. انظر القسم 10.</li>
+    <li><b class="t">الموعد والإغلاق</b>بعد 15 دقيقة: <code>vote</code> ← <code>DeadlinePassed</code>. Account 1: <code>closeVoting</code> ← حدث <code>VotingClosed("Sara", 2)</code>، ومرة ثانية ← <code>AlreadyClosed</code>.</li>
+  </ol>
+  <div class="callout warn">
+    <div class="title">⚠️ أخطاء شائعة في Remix</div>
+    <ul style="margin:4px 0">
+      <li>النص يُكتب <b>بين علامتي تنصيص</b>: <code>"Ahmed"</code>. العنوان والأرقام بدونها.</li>
+      <li>بعد نسخ عنوان من قائمة Account، <b>ارجع إلى Account 1</b> قبل <code>registerVoter</code>.</li>
+      <li>انتهى الوقت؟ كل شيء يعطي <code>DeadlinePassed</code>. أعد Deploy بمدة أطول.</li>
+    </ul>
+  </div>
+</section>
+
+<!-- ================================================================ -->
+<section id="terminal">
+  <h2><span class="num">9</span> قراءة الـ Terminal (ما رأيته فعلاً)</h2>
+
+  <h3>معاملة (transaction) — مثال: <code>registerVoter(كريم)</code></h3>
+  <div class="table-wrap"><table>
+    <tr><th>الحقل</th><th class="ltr">القيمة عندك</th><th>معناه</th></tr>
+    <tr><td>status</td><td class="ltr">1 Transaction mined and execution completed</td><td>دخلت في كتلة ونجحت.</td></tr>
+    <tr><td>transaction hash</td><td class="ltr"><code>0xf3c5239d…fe2d4085a</code></td><td>"رقم الوصل" الفريد للمعاملة.</td></tr>
+    <tr><td>block number</td><td class="ltr">14</td><td>رقم الكتلة التي تحويها.</td></tr>
+    <tr><td>from</td><td class="ltr"><code>0x5B38…eddC4</code></td><td>المُرسل = الرئيس.</td></tr>
+    <tr><td>to</td><td class="ltr"><code>Voting.registerVoter(address) 0x9D7f…5E99</code></td><td>الدالة + عنوان العقد.</td></tr>
+    <tr><td>transaction cost</td><td class="ltr">49,918 gas</td><td>الثمن الكلي.</td></tr>
+    <tr><td>execution cost</td><td class="ltr">28,486 gas</td><td>ثمن تنفيذ الكود فقط.</td></tr>
+    <tr><td>decoded input</td><td class="ltr"><code>"address voter": "0x7873…cabaB"</code></td><td>ما أرسلناه مترجماً.</td></tr>
+    <tr><td>logs</td><td class="ltr"><code>"event": "VoterRegistered"</code></td><td>الحدث المُعلن مع عنوان كريم.</td></tr>
+  </table></div>
+  <div class="callout tip">
+    <div class="title">🧮 من أين جاء 49,918؟</div>
+    <code>21,000</code> (ثمن أساسي لأي معاملة) + <code>432</code> (ثمن البيانات المرسلة: 36 byte) + <code>28,486</code> (تنفيذ الكود) = <b>49,918</b>.
+    وفي جدول Hardhat: <code>registerVoter ≈ 49,926</code>، نفس الرقم تقريباً.
+  </div>
+
+  <h3>قراءة (call) — مثال: <code>getResults()</code></h3>
+  <ul>
+    <li>يظهر <b>CALL</b> بدل transaction: لا كتلة، لا hash، لا ثمن.</li>
+    <li><code>execution cost: 20125 gas (Cost only applies when called by a contract)</code> ← مجانية لنا، تُدفع فقط إذا استدعاها عقد آخر داخل معاملة.</li>
+    <li><b>logs</b> فارغة <code>[]</code>: القراءة لا تُطلق أحداثاً.</li>
+  </ul>
+
+  <h3>حقل <code>data</code> — الأصوات مكشوفة 👀</h3>
+  <div class="table-wrap"><table>
+    <tr><th>من</th><th class="ltr">data</th><th>المعنى</th></tr>
+    <tr><td>علي <code>0xAb8…</code></td><td class="ltr"><code>0x012…00001</code></td><td><code>vote(1)</code> ← Sara</td></tr>
+    <tr><td>مريم <code>0x4B2…</code></td><td class="ltr"><code>0x012…00001</code></td><td><code>vote(1)</code> ← Sara</td></tr>
+    <tr><td>كريم <code>0x787…</code></td><td class="ltr"><code>0x012…00000</code></td><td><code>vote(0)</code> ← Ahmed</td></tr>
+  </table></div>
+  <p>
+    أول 4 bytes (<code>0x012…</code>) = <b>function selector</b>، أي بصمة اسم الدالة <code>vote(uint256)</code>. الباقي = الوسيط (رقم الخيار).
+    أي شخص يقرأ البلوكشين يعرف لمن صوّت كل واحد. هذا <b>الخطر 2</b> في المراجعة الأمنية، ويحلّه التبي 5 بالتشفير.
+  </p>
+
+  <h3>topics في raw logs</h3>
+  <ul>
+    <li><code>topics[0]</code> = بصمة (keccak256) توقيع الحدث <code>VoterRegistered(address)</code>.</li>
+    <li><code>topics[1]</code> = عنوان كريم نفسه، لأننا كتبنا <code>indexed</code>. لهذا يمكن البحث بالعنوان.</li>
+  </ul>
+
+  <h3>🔤 جرّب: فكّ الـ hex إلى نص</h3>
+  <p>في خانة <b>output</b> لـ <code>getResults</code> كانت الأسماء مخفية بالـ hex. الصق أي جزء هنا:</p>
+  <div class="tool">
+    <input type="text" id="hex-in" class="mono" value="41686d6564" size="34" aria-label="hex">
+    <span>←</span>
+    <span class="result-box" id="hex-out">Ahmed</span>
+  </div>
+  <p class="muted">جرّب: <code>53617261</code> و <code>596163696e65</code></p>
+</section>
+
+<!-- ================================================================ -->
+<section id="cheats">
+  <h2><span class="num">10</span> محاولات الغش (كلها رُفضت ✔)</h2>
+  <div class="table-wrap"><table>
+    <tr><th>#</th><th>المحاولة</th><th>الحساب</th><th>الإجراء</th><th>النتيجة</th><th>أي فحص أوقفها؟</th></tr>
+    <tr><td>1</td><td>تصويت مرتين</td><td>علي</td><td><code>vote(0)</code></td><td class="bad">AlreadyVoted</td><td><code>hasVoted[msg.sender]</code></td></tr>
+    <tr><td>2</td><td>غريب يصوّت</td><td>Account 5</td><td><code>vote(0)</code></td><td class="bad">NotRegistered</td><td><code>!isRegistered[msg.sender]</code></td></tr>
+    <tr><td>3</td><td>يتظاهر بأنه الرئيس</td><td>علي</td><td><code>addOption("Hacker")</code></td><td class="bad">NotChairperson</td><td>modifier <code>onlyChairperson</code></td></tr>
+    <tr><td>4</td><td>تسجيل مكرّر</td><td>الرئيس</td><td><code>registerVoter(علي)</code></td><td class="bad">AlreadyRegistered</td><td><code>isRegistered[voter]</code></td></tr>
+    <tr><td>5</td><td>خيار غير موجود</td><td>ناخب مسجّل لم يصوّت</td><td><code>vote(7)</code></td><td class="bad">InvalidOption</td><td><code>optionId &gt;= options.length</code></td></tr>
+    <tr><td>6</td><td>إغلاق مبكر</td><td>الرئيس</td><td><code>closeVoting()</code></td><td class="bad">DeadlineNotReached</td><td><code>block.timestamp &lt; deadline</code></td></tr>
+    <tr><td>7</td><td>تصويت متأخر</td><td>أي ناخب</td><td><code>vote(0)</code></td><td class="bad">DeadlinePassed</td><td>modifier <code>beforeDeadline</code></td></tr>
+    <tr><td>8</td><td>إغلاق مرتين</td><td>الرئيس</td><td><code>closeVoting()</code></td><td class="bad">AlreadyClosed</td><td><code>closed</code></td></tr>
+  </table></div>
+  <div class="callout">
+    <div class="title">ماذا تعني <code>The transaction has been reverted to the initial state</code>؟</div>
+    كأن المعاملة لم تحدث أبداً: كل تغيير أُلغي، و<code>logs: 0</code>. على شبكة حقيقية، المُرسل <b>يدفع</b> الغاز المستهلك حتى لحظة الرفض، فالغش ليس مجانياً.
+    وتكرار الرسالة مرتين في Remix عادي: يجرّب المعاملة مرة (تقدير الغاز) ثم يرسلها.
+  </div>
+</section>
+
+<!-- ================================================================ -->
+<section id="sim">
+  <h2><span class="num">11</span> المحاكي التفاعلي — جرّب العقد هنا</h2>
+  <p>
+    هذا المحاكي يتبع <b>نفس منطق</b> <code>Voting.sol</code> وبنفس ترتيب الفحوص. اختر حساباً، اضغط الأزرار، واقرأ الـ Terminal.
+    إن لم تكن متأكداً، اضغط <b>▶ شغّل السيناريو كاملاً</b> وشاهد.
+  </p>
+
+  <div class="sim">
+    <div class="panel">
+      <h4>① الحساب الحالي (msg.sender)</h4>
+      <div class="accounts" id="accounts"></div>
+
+      <h4 style="margin-top:16px">② الدوال</h4>
+      <div class="fn-row">
+        <button class="fn write" data-act="addOption">addOption</button>
+        <input type="text" id="in-option" class="mono" placeholder="&quot;Ahmed&quot;" value="Ahmed" aria-label="option name">
+      </div>
+      <div class="fn-row">
+        <button class="fn write" data-act="registerVoter">registerVoter</button>
+        <select id="in-voter" aria-label="voter"></select>
+      </div>
+      <div class="fn-row">
+        <button class="fn write" data-act="vote">vote</button>
+        <input type="number" id="in-vote" class="mono" value="1" min="0" aria-label="option id">
+      </div>
+      <div class="fn-row">
+        <button class="fn write" data-act="closeVoting">closeVoting</button>
+      </div>
+      <div class="fn-row">
+        <button class="fn read" data-act="getResults">getResults</button>
+        <button class="fn read" data-act="winner">winner</button>
+      </div>
+
+      <h4 style="margin-top:16px">⏱️ التحكم</h4>
+      <div class="fn-row">
+        <button class="fn util" id="btn-time">⏩ تقديم الوقت بعد الموعد</button>
+        <button class="fn util" id="btn-reset">↺ Deploy جديد</button>
+        <button class="fn util" id="btn-run">▶ شغّل السيناريو كاملاً</button>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h4>حالة العقد (State)</h4>
+      <div class="state-chips" id="chips"></div>
+      <div id="bars"></div>
+      <h4 style="margin-top:14px">الناخبون</h4>
+      <table class="voters" id="voters"></table>
+    </div>
+
+    <div class="terminal" id="term" aria-live="polite"></div>
+  </div>
+</section>
+
+<!-- ================================================================ -->
+<section id="gas">
+  <h2><span class="num">12</span> الغاز (Gas)</h2>
+  <p>الغاز = عدد "وحدات العمل". السعر الحقيقي = الغاز × سعر الغاز (gas price). في Remix VM الـ ETH وهمية، لكن الأرقام حقيقية.</p>
+  <div class="grid g2">
+    <div class="card">
+      <h4>💰 ما الغالي؟</h4>
+      <p><b>الكتابة في الذاكرة الدائمة (storage)</b> هي الأغلى. تحويل خانة من 0 إلى قيمة ≈ 20,000 غاز، وتعديل قيمة موجودة ≈ 2,900 فقط.</p>
+    </div>
+    <div class="card">
+      <h4>🆓 ما المجاني؟</h4>
+      <p>دوال <code>view</code> من الخارج (<code>getResults</code>، <code>winner</code>)، لأنها لا تدخل في كتلة.</p>
+    </div>
+  </div>
+
+  <h3>أرقامنا (Hardhat gas reporter)</h3>
+  <div class="table-wrap"><table>
+    <tr><th>العملية</th><th class="ltr">Gas</th></tr>
+    <tr><td>Deploy العقد</td><td class="ltr">1,272,660</td></tr>
+    <tr><td><code>addOption</code></td><td class="ltr">56,706 – 73,818</td></tr>
+    <tr><td><code>registerVoter</code></td><td class="ltr">≈ 49,926</td></tr>
+    <tr><td><code>vote</code></td><td class="ltr">57,557 – 74,657</td></tr>
+  </table></div>
+  <div class="callout tip">
+    <div class="title">💡 لماذا <code>vote</code> أحياناً 74,657 وأحياناً 57,557؟</div>
+    أول صوت لخيار يحوّل <code>voteCount</code> من <b>0 إلى 1</b> (خانة جديدة، غالية). الصوت الثاني يحوّلها من 1 إلى 2 (تعديل، أرخص). الفرق 17,100 غاز بالضبط.
+  </div>
+
+  <h3>الغاز حسب عدد الخيارات</h3>
+  <div class="table-wrap"><table>
+    <tr><th>الخيارات</th><th class="ltr">vote()</th><th class="ltr">closeVoting()</th></tr>
+    <tr><td>3</td><td class="ltr">74,657</td><td class="ltr">63,176</td></tr>
+    <tr><td>5</td><td class="ltr">74,657</td><td class="ltr">68,150</td></tr>
+    <tr><td>10</td><td class="ltr">74,657</td><td class="ltr">80,585</td></tr>
+    <tr><td>15</td><td class="ltr">74,657</td><td class="ltr">93,020</td></tr>
+    <tr><td>20</td><td class="ltr">74,657</td><td class="ltr">105,455</td></tr>
+  </table></div>
+  <p><code>vote</code> <b>ثابت</b> لأنه يذهب مباشرة للخيار بلا حلقة. <code>closeVoting</code> <b>يزيد ≈ 2,487 لكل خيار</b> لأنه يستدعي <code>winner</code> الذي يمرّ على كل الخيارات.</p>
+</section>
+
+<!-- ================================================================ -->
+<section id="security">
+  <h2><span class="num">13</span> الأمان باختصار</h2>
+  <p class="muted">التفاصيل في <code>docs/security-review.md</code>.</p>
+  <div class="grid g3">
+    <div class="card">
+      <h4>👨‍🏫 إساءة الرئيس</h4>
+      <p><b>الخطر:</b> يسجّل ناخبين وهميين أو يضيف خياراً في الوسط.</p>
+      <p><b>المحمي:</b> لا يستطيع تغيير صوت أو عدد أو موعد. كل تسجيل علني.</p>
+      <p><b>الحل:</b> فصل مرحلة الإعداد، multisig.</p>
+    </div>
+    <div class="card">
+      <h4>👀 الأصوات مكشوفة</h4>
+      <p><b>الخطر:</b> front-running، تصويت استراتيجي، شراء أصوات.</p>
+      <p><b>المحمي:</b> صوت واحد لا يتغيّر.</p>
+      <p><b>الحل:</b> commit-reveal أو التشفير (TP5).</p>
+    </div>
+    <div class="card">
+      <h4>🔁 DoS بالحلقات</h4>
+      <p><b>الخطر:</b> آلاف الخيارات تجعل <code>closeVoting</code> تتجاوز حدّ الغاز (~24,000 خيار).</p>
+      <p><b>المحمي:</b> <code>vote</code> بلا حلقة.</p>
+      <p><b>الحل:</b> <code>MAX_OPTIONS</code>.</p>
+    </div>
+  </div>
+  <div class="callout prof">
+    <div class="title">🎓 إذا سألك: "هل عقدك آمن؟"</div>
+    آمن ضد الغش في العدّ، لكنه يثق بالرئيس في التسجيل، والأصوات ليست سرّية، وهذا ما يحلّه التبي 5.
+    <div class="en">"It is safe against tampering with the count, but it trusts the chairperson for registration, and votes are not secret — that is what TP5 solves with homomorphic encryption."</div>
+  </div>
+  <p>
+    <b>لا خطر:</b> Overflow (Solidity 0.8 يفحص تلقائياً) · Reentrancy (العقد لا يرسل ETH ولا يستدعي عقوداً أخرى).
+  </p>
+</section>
+
+<!-- ================================================================ -->
+<section id="qa">
+  <h2><span class="num">14</span> أسئلة الأستاذ المحتملة</h2>
+  <div class="toolbar">
+    <button class="fn util" id="qa-open">فتح الكل</button>
+    <button class="fn util" id="qa-close">إغلاق الكل</button>
+  </div>
+
+  <details><summary>ما هو العقد الذكي؟</summary><div class="ans">
+    برنامج منشور على البلوكشين، له عنوان وبيانات ودوال. يُنفَّذ بنفس الطريقة عند كل العقد (EVM)، ولا يمكن تغيير كوده بعد النشر، فالقواعد مضمونة للجميع.
+    <div class="en">A smart contract is a program deployed on the blockchain, with its own address, storage and functions. Every node runs it the same way, and its code cannot be changed after deployment.</div>
+  </div></details>
+
+  <details><summary>كيف تمنع التصويت المزدوج؟</summary><div class="ans">
+    بـ <code>mapping(address =&gt; bool) hasVoted</code>. قبل العدّ نفحص <code>hasVoted[msg.sender]</code>؛ إن كان true نرفض بـ <code>AlreadyVoted</code>، وإلا نجعله true <b>قبل</b> زيادة العدد.
+    <div class="en">With a hasVoted mapping: the vote is rejected with AlreadyVoted if the sender already voted; otherwise it is set to true before the count is incremented.</div>
+  </div></details>
+
+  <details><summary>ما الفرق بين transaction و call؟</summary><div class="ans">
+    الـ transaction تغيّر الحالة، تحتاج توقيعاً، تدخل في كتلة، وتكلّف غازاً (الأزرار البرتقالية). الـ call تقرأ فقط، لا تدخل في كتلة، ومجانية من الخارج (الأزرار الزرقاء).
+    <div class="en">A transaction changes the state, is signed, mined in a block and costs gas. A call only reads data, is not mined and is free when made from outside.</div>
+  </div></details>
+
+  <details><summary>ما هو الـ modifier؟ وماذا يعني <code>_;</code>؟</summary><div class="ans">
+    شرط قابل لإعادة الاستعمال يُلصق بالدوال. يُنفَّذ قبل الدالة؛ <code>_;</code> هو المكان الذي يُدرج فيه جسم الدالة. استعملنا <code>onlyChairperson</code> للصلاحيات و<code>beforeDeadline</code> للتوقيت.
+    <div class="en">A modifier is a reusable check attached to functions. The underscore marks where the function body runs. We use onlyChairperson for access control and beforeDeadline for timing.</div>
+  </div></details>
+
+  <details><summary>لماذا custom errors وليس <code>require</code> مع نص؟</summary><div class="ans">
+    أرخص في الغاز (4 bytes بدل نص كامل) وأوضح (اسم الخطأ يصف المشكلة)، وسهل اختباره بـ <code>revertedWithCustomError</code>.
+    <div class="en">Custom errors are cheaper (a 4-byte selector instead of a full string), clearer, and easy to test with revertedWithCustomError.</div>
+  </div></details>
+
+  <details><summary>ما فائدة الـ events؟ وما معنى <code>indexed</code>؟</summary><div class="ans">
+    الأحداث سجلّ علني رخيص في الـ logs، تستمع له التطبيقات الخارجية (مثلاً لعرض النتائج مباشرة). <code>indexed</code> يضع الحقل في الـ topics فيمكن البحث به (كل أصوات عنوان معيّن).
+    <div class="en">Events write a cheap public log that off-chain apps can listen to. Indexed parameters go into topics, so logs can be filtered by them.</div>
+  </div></details>
+
+  <details><summary>ماذا يحدث عندما تفشل معاملة (revert)؟</summary><div class="ans">
+    كل التغييرات تُلغى وكأن المعاملة لم تحدث، ولا يُسجَّل أي حدث. لكن على شبكة حقيقية يدفع المُرسل الغاز المستهلك حتى لحظة الرفض.
+    <div class="en">All state changes are rolled back and no event is emitted, but on a real network the sender still pays the gas used up to the revert.</div>
+  </div></details>
+
+  <details><summary>هل يمكن لأحد أن يصوّت باسم شخص آخر؟</summary><div class="ans">
+    لا. <code>msg.sender</code> يُحسب من التوقيع الرقمي للمعاملة (ECDSA)، ولا يمكن توقيعها دون المفتاح الخاص.
+    <div class="en">No. msg.sender comes from the transaction's ECDSA signature, which requires the private key.</div>
+  </div></details>
+
+  <details><summary>لماذا تحتاج <code>closeVoting</code>؟ ألا ينتهي التصويت وحده؟</summary><div class="ans">
+    التصويت يُرفض وحده بعد الموعد (<code>beforeDeadline</code>). لكن العقد لا يستيقظ وحده لإعلان النتيجة: يجب أن يستدعيه أحد ليُطلق حدث <code>VotingClosed</code>.
+    <div class="en">Votes are rejected automatically after the deadline, but a contract never runs by itself, so someone must call closeVoting to emit VotingClosed.</div>
+  </div></details>
+
+  <details><summary>ماذا يحدث عند التعادل؟</summary><div class="ans">
+    يفوز الخيار المضاف أولاً، لأن <code>winner</code> يستعمل <code>&gt;</code> وليس <code>&gt;=</code>. هذا انحياز صغير لصالح الرئيس الذي يرتّب الخيارات.
+    <div class="en">The option added first wins, because winner() uses a strict greater-than. This is a small bias since the chairperson chooses the order.</div>
+  </div></details>
+
+  <details><summary>هل <code>block.timestamp</code> دقيق؟</summary><div class="ans">
+    تقريباً: يضعه منشئ الكتلة، والدقة في حدود زمن كتلة (≈ 12 ثانية في Ethereum). كافٍ لموعد انتخابات، لكن لا يصلح لتوقيت بالثانية.
+    <div class="en">Roughly: the block proposer sets it, so it is accurate to about one block time (~12 s on Ethereum) — fine for an election deadline.</div>
+  </div></details>
+
+  <details><summary>لماذا <code>vote</code> ثابت الغاز و<code>closeVoting</code> يزيد؟</summary><div class="ans">
+    <code>vote</code> يصل للخيار مباشرة بالـ index بلا حلقة. <code>closeVoting</code> يستدعي <code>winner</code> الذي يمرّ على كل الخيارات (≈ 2,487 غاز لكل خيار).
+    <div class="en">vote() accesses the option directly by index, without a loop. closeVoting() calls winner(), which loops over all options (~2,487 gas per option).</div>
+  </div></details>
+
+  <details><summary>هل الأصوات سرّية؟</summary><div class="ans">
+    لا. كل معاملة علنية؛ حقل <code>data</code> يكشف رقم الخيار، وحدث <code>Voted</code> يكشفه أيضاً. الحل: commit-reveal أو التشفير التماثلي (TP5).
+    <div class="en">No. Each transaction's data and the Voted event reveal the chosen option. Commit–reveal or homomorphic encryption (TP5) would fix that.</div>
+  </div></details>
+
+  <details><summary>ما هو الـ ABI و الـ function selector؟</summary><div class="ans">
+    الـ ABI هو "دليل الاستعمال" الذي يصف دوال العقد ومعاملاتها؛ منه يصنع Remix الأزرار. الـ selector هو أول 4 bytes من hash اسم الدالة (مثل <code>vote(uint256)</code>)، ويظهر في بداية حقل <code>data</code>.
+    <div class="en">The ABI describes the contract's functions and types; Remix builds its buttons from it. The selector is the first 4 bytes of the keccak256 hash of the function signature, at the start of the transaction data.</div>
+  </div></details>
+
+  <details><summary>لماذا Solidity <code>^0.8.20</code>؟</summary><div class="ans">
+    منذ 0.8 تُفحص العمليات الحسابية تلقائياً (overflow/underflow يسبب revert)، فلا نحتاج مكتبة SafeMath. والرمز <code>^</code> يقبل أي 0.8.x من 0.8.20 فما فوق.
+    <div class="en">Since 0.8, arithmetic is checked automatically (overflow reverts), so SafeMath is not needed. The caret accepts any 0.8.x from 0.8.20 upward.</div>
+  </div></details>
+</section>
+
+<!-- ================================================================ -->
+<section id="demo">
+  <h2><span class="num">15</span> سيناريو العرض أمام الأستاذ (5 دقائق)</h2>
+  <div class="callout tip"><div class="title">💡 قبل العرض</div>
+    حضّر Remix مسبقاً: الكود ملصوق ومترجم. استعمل مدة قصيرة (<code>120</code> ثانية) لتُظهر <code>DeadlinePassed</code> قبل نهاية العرض.
+  </div>
+  <div class="demo-row"><div class="time">0:00 – 0:30</div><div><b>الفكرة:</b> "صندوق زجاجي يحرسه روبوت": الرئيس يسجّل، كل ناخب يصوّت مرة قبل الموعد، والكل يرى النتيجة.</div></div>
+  <div class="demo-row"><div class="time">0:30 – 1:30</div><div><b>الكود:</b> البيانات (mappings)، الـ modifiers، ثم <code>vote</code>: 3 فحوص ← تغيير ← حدث.</div></div>
+  <div class="demo-row"><div class="time">1:30 – 3:00</div><div><b>Remix مباشرة:</b> Deploy ← 3 خيارات ← تسجيل 2 ← تصويت ← <code>winner</code>. ثم غش: تصويت مزدوج + غريب ← سطران أحمران.</div></div>
+  <div class="demo-row"><div class="time">3:00 – 4:00</div><div><b>Hardhat:</b> <code>npm test</code> ← 14 passing. ثم جدول الغاز: <code>vote</code> ثابت، <code>closeVoting</code> يزيد.</div></div>
+  <div class="demo-row"><div class="time">4:00 – 5:00</div><div><b>الأمان:</b> الجملة الواحدة (القسم 13)، ثم <code>DeadlinePassed</code> + <code>closeVoting</code> ← حدث <code>VotingClosed</code> 🏆.</div></div>
+</section>
+
+<!-- ================================================================ -->
+<section id="glossary">
+  <h2><span class="num">16</span> القاموس</h2>
+  <div class="tool"><input type="text" id="gl-search" placeholder="ابحث... (gas، event، mapping)" style="flex:1" aria-label="search glossary"></div>
+  <div class="table-wrap"><table id="gl-table">
+    <tr><th class="ltr">Term</th><th>الشرح</th></tr>
+    <tr><td class="ltr">ABI</td><td>وصف دوال العقد وأنواعها؛ منه تُصنع الأزرار والاستدعاءات.</td></tr>
+    <tr><td class="ltr">Address</td><td>عنوان من 20 byte (<code>0x…</code>) لحساب أو عقد.</td></tr>
+    <tr><td class="ltr">Block</td><td>مجموعة معاملات تُضاف للسلسلة معاً.</td></tr>
+    <tr><td class="ltr">block.timestamp</td><td>وقت الكتلة الحالية بالثواني.</td></tr>
+    <tr><td class="ltr">Bytecode</td><td>الكود الذي تفهمه الـ EVM بعد الترجمة.</td></tr>
+    <tr><td class="ltr">Call</td><td>قراءة بلا تغيير، مجانية من الخارج.</td></tr>
+    <tr><td class="ltr">calldata / memory</td><td>أماكن البيانات المؤقتة؛ calldata للقراءة فقط وأرخص.</td></tr>
+    <tr><td class="ltr">Compile</td><td>تحويل Solidity إلى bytecode + ABI.</td></tr>
+    <tr><td class="ltr">Constructor</td><td>دالة تُنفَّذ مرة واحدة عند النشر.</td></tr>
+    <tr><td class="ltr">Custom error</td><td>خطأ باسم، يُستعمل مع <code>revert</code>.</td></tr>
+    <tr><td class="ltr">Deploy</td><td>نشر العقد على البلوكشين؛ يحصل على عنوان.</td></tr>
+    <tr><td class="ltr">EVM</td><td>الآلة الافتراضية التي تنفّذ العقود عند كل عقدة.</td></tr>
+    <tr><td class="ltr">Event / emit</td><td>إعلان علني يُكتب في الـ logs.</td></tr>
+    <tr><td class="ltr">Front-running</td><td>رؤية معاملة في الـ mempool والتصرّف قبل أن تُنفَّذ.</td></tr>
+    <tr><td class="ltr">Gas</td><td>وحدة قياس كلفة الحساب.</td></tr>
+    <tr><td class="ltr">indexed</td><td>حقل حدث قابل للبحث (في الـ topics).</td></tr>
+    <tr><td class="ltr">Mapping</td><td>جدول مفتاح ← قيمة، بحث فوري، قيمة افتراضية 0/false.</td></tr>
+    <tr><td class="ltr">Mempool</td><td>قاعة انتظار المعاملات قبل دخولها في كتلة.</td></tr>
+    <tr><td class="ltr">Modifier</td><td>شرط قابل لإعادة الاستعمال قبل الدالة.</td></tr>
+    <tr><td class="ltr">msg.sender</td><td>عنوان من استدعى الدالة.</td></tr>
+    <tr><td class="ltr">Private key</td><td>المفتاح السرّي للتوقيع؛ من يملكه يملك الحساب.</td></tr>
+    <tr><td class="ltr">Remix VM</td><td>بلوكشين وهمي داخل المتصفح للتجربة.</td></tr>
+    <tr><td class="ltr">Revert</td><td>إيقاف وإلغاء كل تغييرات المعاملة.</td></tr>
+    <tr><td class="ltr">Selector</td><td>أول 4 bytes من hash توقيع الدالة.</td></tr>
+    <tr><td class="ltr">State / storage</td><td>البيانات الدائمة للعقد؛ الكتابة فيها غالية.</td></tr>
+    <tr><td class="ltr">Struct</td><td>نوع مركّب من عدة حقول.</td></tr>
+    <tr><td class="ltr">Topic</td><td>حقل بحث في الـ log؛ topic[0] = بصمة الحدث.</td></tr>
+    <tr><td class="ltr">Transaction</td><td>طلب موقّع يغيّر الحالة ويكلّف غازاً.</td></tr>
+    <tr><td class="ltr">Transaction hash</td><td>المعرّف الفريد للمعاملة.</td></tr>
+    <tr><td class="ltr">view</td><td>دالة تقرأ فقط.</td></tr>
+    <tr><td class="ltr">Wei / ETH</td><td>1 ETH = 10<sup>18</sup> wei.</td></tr>
+  </table></div>
+</section>
+
+<!-- ================================================================ -->
+<section id="checklist">
+  <h2><span class="num">17</span> قائمة الإنهاء (الجزء 1)</h2>
+  <p>علّم ما أنجزته. تُحفظ العلامات في متصفحك. كل سطر = لقطة شاشة للتقرير.</p>
+  <div class="progress"><i id="check-bar"></i></div>
+  <p id="check-count" class="muted"></p>
+  <ul class="checklist" id="checklist">
+    <li><input type="checkbox" id="c1" data-default="1"><label for="c1">Compile ناجح (✅ أخضر)</label></li>
+    <li><input type="checkbox" id="c2" data-default="1"><label for="c2">Deploy على Remix VM (عنوان العقد)</label></li>
+    <li><input type="checkbox" id="c3" data-default="1"><label for="c3">3 × <code>addOption</code> + <code>getResults</code> = <code>Ahmed,0,Sara,0,Yacine,0</code></label></li>
+    <li><input type="checkbox" id="c4" data-default="1"><label for="c4">3 × <code>registerVoter</code> + logs <code>VoterRegistered</code></label></li>
+    <li><input type="checkbox" id="c5" data-default="1"><label for="c5">3 أصوات + <code>getResults</code> = <code>Ahmed,1,Sara,2,Yacine,0</code></label></li>
+    <li><input type="checkbox" id="c6" data-default="0"><label for="c6">logs حدث <code>Voted</code> (افتح سطر أحد الأصوات)</label></li>
+    <li><input type="checkbox" id="c7" data-default="1"><label for="c7"><code>winner</code> = <code>Sara, 2</code></label></li>
+    <li><input type="checkbox" id="c8" data-default="1"><label for="c8">❌ <code>AlreadyVoted</code></label></li>
+    <li><input type="checkbox" id="c9" data-default="1"><label for="c9">❌ <code>NotRegistered</code></label></li>
+    <li><input type="checkbox" id="c10" data-default="1"><label for="c10">❌ <code>NotChairperson</code></label></li>
+    <li><input type="checkbox" id="c11" data-default="1"><label for="c11">❌ <code>AlreadyRegistered</code></label></li>
+    <li><input type="checkbox" id="c12" data-default="0"><label for="c12">❌ <code>InvalidOption</code> (سجّل Account 5 أولاً، ثم <code>vote(7)</code>)</label></li>
+    <li><input type="checkbox" id="c13" data-default="0"><label for="c13">❌ <code>DeadlineNotReached</code> (<code>closeVoting</code> قبل الموعد)</label></li>
+    <li><input type="checkbox" id="c14" data-default="0"><label for="c14">❌ <code>DeadlinePassed</code> (تصويت بعد الموعد)</label></li>
+    <li><input type="checkbox" id="c15" data-default="0"><label for="c15">✅ <code>closeVoting</code> + logs <code>VotingClosed("Sara", 2)</code></label></li>
+    <li><input type="checkbox" id="c16" data-default="0"><label for="c16">❌ <code>AlreadyClosed</code></label></li>
+  </ul>
+</section>
+
+<footer>TP4 — Blockchain &amp; MPC · الجزء 1: Solidity + Remix</footer>
+</main>
+</div>
+
+<!-- The full contract, kept raw here and highlighted by the script below -->
+<script type="text/plain" id="voting-src">// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.20;
+
+/// @title  Multi-option voting for a department election
+/// @notice The chairperson adds options and registers voters.
+///         Each registered voter votes once before the deadline.
+///         Anyone can read the results.
+contract Voting {
+    // ------------------------------------------------------------------
+    // Data
+    // ------------------------------------------------------------------
+
+    struct Option {
+        string name;
+        uint256 voteCount;
+    }
+
+    address public chairperson;
+    uint256 public deadline; // unix timestamp (seconds)
+    bool public closed;
+
+    Option[] public options;
+    mapping(address => bool) public isRegistered;
+    mapping(address => bool) public hasVoted;
+
+    // ------------------------------------------------------------------
+    // Events
+    // ------------------------------------------------------------------
+
+    event VoterRegistered(address indexed voter);
+    event Voted(address indexed voter, uint256 indexed optionId);
+    event VotingClosed(string winnerName, uint256 winnerVotes);
+
+    // ------------------------------------------------------------------
+    // Errors
+    // ------------------------------------------------------------------
+
+    error NotChairperson();
+    error NotRegistered();
+    error AlreadyRegistered();
+    error AlreadyVoted();
+    error InvalidOption();
+    error DeadlinePassed();
+    error DeadlineNotReached();
+    error AlreadyClosed();
+
+    // ------------------------------------------------------------------
+    // Modifiers
+    // ------------------------------------------------------------------
+
+    modifier onlyChairperson() {
+        if (msg.sender != chairperson) revert NotChairperson();
+        _;
+    }
+
+    modifier beforeDeadline() {
+        if (block.timestamp >= deadline) revert DeadlinePassed();
+        _;
+    }
+
+    // ------------------------------------------------------------------
+    // Setup
+    // ------------------------------------------------------------------
+
+    /// @param durationInSeconds How long the vote stays open (e.g. 300 = 5 minutes).
+    constructor(uint256 durationInSeconds) {
+        chairperson = msg.sender;
+        deadline = block.timestamp + durationInSeconds;
+    }
+
+    function addOption(string calldata name) external onlyChairperson beforeDeadline {
+        options.push(Option({name: name, voteCount: 0}));
+    }
+
+    function registerVoter(address voter) external onlyChairperson beforeDeadline {
+        if (isRegistered[voter]) revert AlreadyRegistered();
+
+        isRegistered[voter] = true;
+        emit VoterRegistered(voter);
+    }
+
+    // ------------------------------------------------------------------
+    // Voting
+    // ------------------------------------------------------------------
+
+    function vote(uint256 optionId) external beforeDeadline {
+        if (!isRegistered[msg.sender]) revert NotRegistered();
+        if (hasVoted[msg.sender]) revert AlreadyVoted();
+        if (optionId >= options.length) revert InvalidOption();
+
+        hasVoted[msg.sender] = true;
+        options[optionId].voteCount += 1;
+        emit Voted(msg.sender, optionId);
+    }
+
+    /// @notice Can be called once, after the deadline, to announce the result.
+    function closeVoting() external onlyChairperson {
+        if (block.timestamp < deadline) revert DeadlineNotReached();
+        if (closed) revert AlreadyClosed();
+
+        closed = true;
+        (string memory name, uint256 votes) = winner();
+        emit VotingClosed(name, votes);
+    }
+
+    // ------------------------------------------------------------------
+    // Reading results (free, no transaction needed)
+    // ------------------------------------------------------------------
+
+    function optionCount() external view returns (uint256) {
+        return options.length;
+    }
+
+    function getResults() external view returns (Option[] memory) {
+        return options;
+    }
+
+    /// @notice Option with the most votes. On a tie, the first one wins.
+    ///         Returns ("", 0) if nobody has voted yet.
+    function winner() public view returns (string memory name, uint256 votes) {
+        for (uint256 i = 0; i < options.length; i++) {
+            if (options[i].voteCount > votes) {
+                votes = options[i].voteCount;
+                name = options[i].name;
+            }
+        }
+    }
+}
+</script>
+
+<script>
+(() => {
+  "use strict";
+
+  // ================================================================
+  // 1. Solidity syntax highlighting
+  // ================================================================
+  const escapeHtml = (s) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+
+  const TOKEN = new RegExp(
+    [
+      "(\\/\\/[^\\n]*)",                                             // 1 comment
+      '("(?:[^"\\\\\\n]|\\\\.)*")',                                  // 2 string
+      "\\b(pragma|solidity|contract|struct|function|modifier|event|error|constructor|returns|return|if|for|emit|revert|external|public|view|memory|calldata|indexed|true|false)\\b", // 3 keyword
+      "\\b(uint256|address|bool|string|mapping)\\b",                 // 4 type
+      "\\b(msg|block)\\b",                                           // 5 globals
+      "\\b(\\d+)\\b",                                                // 6 number
+    ].join("|"),
+    "g"
+  );
+  const CLASSES = ["", "c", "s", "k", "t", "g", "n"];
+
+  function highlight(src) {
+    let html = "";
+    let last = 0;
+    let m;
+    TOKEN.lastIndex = 0;
+    while ((m = TOKEN.exec(src))) {
+      html += escapeHtml(src.slice(last, m.index));
+      const group = m.findIndex((g, i) => i > 0 && g !== undefined);
+      html += `<span class="${CLASSES[group]}">${escapeHtml(m[0])}</span>`;
+      last = TOKEN.lastIndex;
+    }
+    return html + escapeHtml(src.slice(last));
+  }
+
+  const fullSource = document.getElementById("voting-src").textContent.trim();
+  document.getElementById("full-code-view").innerHTML = highlight(fullSource);
+  document.querySelectorAll("pre code.sol").forEach((el) => {
+    el.innerHTML = highlight(el.textContent);
+  });
+
+  // ================================================================
+  // 2. Copy button
+  // ================================================================
+  document.querySelectorAll(".copy-btn").forEach((btn) => {
+    btn.addEventListener("click", async () => {
+      const text = document.getElementById(btn.dataset.copy).textContent.trim();
+      try {
+        await navigator.clipboard.writeText(text);
+      } catch {
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand("copy");
+        ta.remove();
+      }
+      btn.textContent = "تم النسخ ✔";
+      setTimeout(() => (btn.textContent = "نسخ 📋"), 1500);
+    });
+  });
+
+  // ================================================================
+  // 3. Table of contents: highlight the section on screen
+  // ================================================================
+  const tocLinks = [...document.querySelectorAll("nav.toc a")];
+  const observer = new IntersectionObserver(
+    (entries) => {
+      entries.forEach((entry) => {
+        if (!entry.isIntersecting) return;
+        tocLinks.forEach((a) => a.classList.toggle("active", a.getAttribute("href") === "#" + entry.target.id));
+      });
+    },
+    { rootMargin: "-20% 0px -70% 0px" }
+  );
+  document.querySelectorAll("main section").forEach((s) => observer.observe(s));
+
+  // ================================================================
+  // 4. Hex → text decoder
+  // ================================================================
+  const hexIn = document.getElementById("hex-in");
+  const hexOut = document.getElementById("hex-out");
+  function decodeHex() {
+    const clean = hexIn.value.trim().replace(/^0x/i, "").replace(/[^0-9a-f]/gi, "");
+    let text = "";
+    for (let i = 0; i + 1 < clean.length; i += 2) {
+      const code = parseInt(clean.slice(i, i + 2), 16);
+      if (code >= 32 && code < 127) text += String.fromCharCode(code);
+    }
+    hexOut.textContent = text || "—";
+  }
+  hexIn.addEventListener("input", decodeHex);
+  decodeHex();
+
+  // ================================================================
+  // 5. Voting simulator — same rules and same check order as Voting.sol
+  // ================================================================
+  const ACCOUNTS = [
+    { id: 1, name: "الرئيس", addr: "0x5B38Da6a701c568545dCfcB03FcB875f56beddC4" },
+    { id: 2, name: "علي", addr: "0xAb8483F64d9C6d1EcF9b849Ae677dD3315835cb2" },
+    { id: 3, name: "مريم", addr: "0x4B20993Bc481177ec7E8f571ceCaE8A9e22C02db" },
+    { id: 4, name: "كريم", addr: "0x78731D3Ca6b7E34aC0F824c42a7cC18A495cabaB" },
+    { id: 5, name: "غريب", addr: "0x617F2E2fD72FD9D5503197092aC168c91465E7f2" },
+  ];
+  const CHAIR = 1;
+  const short = (a) => a.slice(0, 5) + "..." + a.slice(-5);
+  const account = (id) => ACCOUNTS.find((a) => a.id === id);
+
+  const WHY = {
+    NotChairperson: "هذه الدالة للرئيس فقط — أوقفها modifier onlyChairperson.",
+    DeadlinePassed: "انتهى الوقت — أوقفها modifier beforeDeadline (يُفحص قبل أي شيء آخر).",
+    AlreadyRegistered: "هذا العنوان مسجّل من قبل — isRegistered[voter] = true.",
+    NotRegistered: "هذا الحساب ليس في قائمة الناخبين — الفحص الأول داخل vote.",
+    AlreadyVoted: "هذا الحساب صوّت من قبل — hasVoted[msg.sender] = true.",
+    InvalidOption: "رقم الخيار غير موجود — optionId >= options.length.",
+    DeadlineNotReached: "لا يمكن الإغلاق قبل الموعد — block.timestamp < deadline.",
+    AlreadyClosed: "التصويت أُغلق من قبل — closed = true.",
+  };
+
+  class Revert extends Error {}
+
+  let S;
+  function freshState() {
+    S = { options: [], registered: new Set(), voted: new Set(), deadlinePassed: false, closed: false, sender: CHAIR, block: 1 };
+  }
+
+  // --- the contract ---
+  function onlyChairperson() { if (S.sender !== CHAIR) throw new Revert("NotChairperson"); }
+  function beforeDeadline() { if (S.deadlinePassed) throw new Revert("DeadlinePassed"); }
+  function winner() {
+    let name = "", votes = 0;
+    for (const o of S.options) if (o.votes > votes) { votes = o.votes; name = o.name; }
+    return { name, votes };
+  }
+  const contract = {
+    addOption(name) {
+      onlyChairperson(); beforeDeadline();
+      S.options.push({ name, votes: 0 });
+      return [];
+    },
+    registerVoter(id) {
+      onlyChairperson(); beforeDeadline();
+      if (S.registered.has(id)) throw new Revert("AlreadyRegistered");
+      S.registered.add(id);
+      return [`VoterRegistered(voter: ${short(account(id).addr)})`];
+    },
+    vote(optionId) {
+      beforeDeadline();
+      if (!S.registered.has(S.sender)) throw new Revert("NotRegistered");
+      if (S.voted.has(S.sender)) throw new Revert("AlreadyVoted");
+      if (optionId >= S.options.length) throw new Revert("InvalidOption");
+      S.voted.add(S.sender);
+      S.options[optionId].votes += 1;
+      return [`Voted(voter: ${short(account(S.sender).addr)}, optionId: ${optionId})`];
+    },
+    closeVoting() {
+      onlyChairperson();
+      if (!S.deadlinePassed) throw new Revert("DeadlineNotReached");
+      if (S.closed) throw new Revert("AlreadyClosed");
+      S.closed = true;
+      const w = winner();
+      return [`VotingClosed(winnerName: "${w.name}", winnerVotes: ${w.votes})`];
+    },
+  };
+
+  // --- terminal ---
+  const term = document.getElementById("term");
+  function addLine(kind, parts) {
+    const line = document.createElement("div");
+    line.className = "line " + kind;
+    parts.forEach(([cls, text]) => {
+      const el = document.createElement("div");
+      if (cls) el.className = cls;
+      el.textContent = text;
+      line.appendChild(el);
+    });
+    term.appendChild(line);
+    term.scrollTop = term.scrollHeight;
+  }
+  const who = () => `${short(account(S.sender).addr)} (${account(S.sender).name})`;
+
+  function transact(label, fn) {
+    try {
+      const events = fn();
+      S.block += 1;
+      const parts = [["", `✅ [vm] from: ${who()}  to: Voting.${label}  block: ${S.block}  logs: ${events.length}`]];
+      events.forEach((e) => parts.push(["ev", `   event ${e}`]));
+      addLine("ok", parts);
+    } catch (err) {
+      if (!(err instanceof Revert)) throw err;
+      addLine("err", [
+        ["", `❌ [vm] from: ${who()}  to: Voting.${label}  logs: 0`],
+        ["", `   revert — Error provided by the contract: ${err.message}`],
+        ["why", "لماذا؟ " + WHY[err.message]],
+      ]);
+    }
+    render();
+  }
+  function call(label, value) {
+    addLine("call", [["", `CALL  from: ${who()}  to: Voting.${label}`], ["out", `   decoded output: ${value}`]]);
+  }
+
+  // --- UI ---
+  const accBox = document.getElementById("accounts");
+  const voterSelect = document.getElementById("in-voter");
+  ACCOUNTS.forEach((a) => {
+    const b = document.createElement("button");
+    b.className = "acc-btn";
+    b.dataset.id = a.id;
+    b.innerHTML = `Account ${a.id} · ${a.name}<small>${short(a.addr)}</small>`;
+    b.addEventListener("click", () => { S.sender = a.id; render(); });
+    accBox.appendChild(b);
+
+    const opt = document.createElement("option");
+    opt.value = a.id;
+    opt.textContent = `Account ${a.id} · ${a.name} (${short(a.addr)})`;
+    voterSelect.appendChild(opt);
+  });
+  voterSelect.value = "2";
+
+  function chip(text, cls) {
+    const s = document.createElement("span");
+    s.className = "pill " + cls;
+    s.textContent = text;
+    return s;
+  }
+
+  function render() {
+    accBox.querySelectorAll(".acc-btn").forEach((b) => b.classList.toggle("active", Number(b.dataset.id) === S.sender));
+
+    const chips = document.getElementById("chips");
+    chips.replaceChildren(
+      chip(S.deadlinePassed ? "⏰ الوقت انتهى" : "🟢 التصويت مفتوح", S.deadlinePassed ? "red" : "green"),
+      chip(S.closed ? "🔒 closed = true" : "closed = false", S.closed ? "orange" : "blue"),
+      chip(`block #${S.block}`, "blue")
+    );
+
+    const bars = document.getElementById("bars");
+    bars.replaceChildren();
+    if (!S.options.length) {
+      const p = document.createElement("p");
+      p.className = "muted";
+      p.textContent = "لا توجد خيارات بعد — الرئيس يضيفها بـ addOption.";
+      bars.appendChild(p);
+    }
+    const max = Math.max(1, ...S.options.map((o) => o.votes));
+    S.options.forEach((o, i) => {
+      const row = document.createElement("div");
+      row.className = "bar-row";
+      const label = document.createElement("span");
+      label.textContent = `${i} · ${o.name}`;
+      const bar = document.createElement("div");
+      bar.className = "bar";
+      const fill = document.createElement("i");
+      fill.style.width = (o.votes / max) * 100 + "%";
+      bar.appendChild(fill);
+      const count = document.createElement("b");
+      count.textContent = o.votes;
+      row.append(label, bar, count);
+      bars.appendChild(row);
+    });
+
+    const table = document.getElementById("voters");
+    table.replaceChildren();
+    const head = table.insertRow();
+    ["الحساب", "isRegistered", "hasVoted"].forEach((h) => {
+      const th = document.createElement("th");
+      th.textContent = h;
+      head.appendChild(th);
+    });
+    ACCOUNTS.forEach((a) => {
+      const r = table.insertRow();
+      r.insertCell().textContent = `${a.id} · ${a.name}`;
+      r.insertCell().textContent = S.registered.has(a.id) ? "✔ true" : "false";
+      r.insertCell().textContent = S.voted.has(a.id) ? "✔ true" : "false";
+    });
+  }
+
+  // --- actions (used by buttons and by the scenario) ---
+  const actions = {
+    addOption: (name) => transact(`addOption("${name}")`, () => contract.addOption(name)),
+    registerVoter: (id) => transact(`registerVoter(${short(account(id).addr)})`, () => contract.registerVoter(id)),
+    vote: (n) => transact(`vote(${n})`, () => contract.vote(n)),
+    closeVoting: () => transact("closeVoting()", () => contract.closeVoting()),
+    getResults: () => call("getResults()", S.options.length ? S.options.map((o) => `${o.name},${o.votes}`).join(",") : "[]"),
+    winner: () => { const w = winner(); call("winner()", `name: "${w.name}", votes: ${w.votes}`); },
+    passTime: () => {
+      if (S.deadlinePassed) return;
+      S.deadlinePassed = true;
+      addLine("info", [["", "⏰ block.timestamp >= deadline — كل الكتابات (ما عدا closeVoting) سترفض الآن."]]);
+      render();
+    },
+    reset: () => {
+      freshState();
+      term.replaceChildren();
+      addLine("ok", [["", `✅ [vm] from: ${who()}  to: Voting.(constructor)  — العقد منشور، الرئيس = Account 1`]]);
+      render();
+    },
+  };
+
+  document.querySelectorAll(".fn[data-act]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const act = btn.dataset.act;
+      if (act === "addOption") {
+        const name = document.getElementById("in-option").value.trim().replace(/^"|"$/g, "");
+        actions.addOption(name);
+      } else if (act === "registerVoter") {
+        actions.registerVoter(Number(voterSelect.value));
+      } else if (act === "vote") {
+        const n = Number(document.getElementById("in-vote").value);
+        if (!Number.isInteger(n) || n < 0) {
+          addLine("err", [["", "uint256 لا يقبل إلا عدداً صحيحاً موجباً."]]);
+          return;
+        }
+        actions.vote(n);
+      } else {
+        actions[act]();
+      }
+    });
+  });
+  document.getElementById("btn-time").addEventListener("click", actions.passTime);
+  document.getElementById("btn-reset").addEventListener("click", actions.reset);
+
+  // --- full scenario ---
+  const as = (id) => () => { S.sender = id; render(); };
+  const SCENARIO = [
+    actions.reset,
+    as(1), () => actions.addOption("Ahmed"), () => actions.addOption("Sara"), () => actions.addOption("Yacine"),
+    actions.getResults,
+    () => actions.registerVoter(2), () => actions.registerVoter(3), () => actions.registerVoter(4),
+    as(2), () => actions.vote(1),
+    as(3), () => actions.vote(1),
+    as(4), () => actions.vote(0),
+    actions.getResults, actions.winner,
+    as(2), () => actions.vote(0),
+    as(5), () => actions.vote(0),
+    as(2), () => actions.addOption("Hacker"),
+    as(1), () => actions.registerVoter(2),
+    () => actions.registerVoter(5), as(5), () => actions.vote(7),
+    as(1), actions.closeVoting,
+    actions.passTime,
+    as(5), () => actions.vote(0),
+    as(1), actions.closeVoting, actions.closeVoting,
+  ];
+  const allButtons = () => document.querySelectorAll("#sim button");
+  document.getElementById("btn-run").addEventListener("click", async () => {
+    allButtons().forEach((b) => (b.disabled = true));
+    for (const step of SCENARIO) {
+      step();
+      await new Promise((r) => setTimeout(r, 450));
+    }
+    allButtons().forEach((b) => (b.disabled = false));
+  });
+
+  actions.reset();
+
+  // ================================================================
+  // 6. Q&A open / close all
+  // ================================================================
+  document.getElementById("qa-open").addEventListener("click", () => document.querySelectorAll("#qa details").forEach((d) => (d.open = true)));
+  document.getElementById("qa-close").addEventListener("click", () => document.querySelectorAll("#qa details").forEach((d) => (d.open = false)));
+
+  // ================================================================
+  // 7. Glossary search
+  // ================================================================
+  document.getElementById("gl-search").addEventListener("input", (e) => {
+    const q = e.target.value.trim().toLowerCase();
+    document.querySelectorAll("#gl-table tr").forEach((tr, i) => {
+      if (i === 0) return;
+      tr.style.display = tr.textContent.toLowerCase().includes(q) ? "" : "none";
+    });
+  });
+
+  // ================================================================
+  // 8. Checklist (saved in localStorage)
+  // ================================================================
+  const KEY = "tp4-part1-checklist";
+  const boxes = [...document.querySelectorAll("#checklist input")];
+  let saved = null;
+  try { saved = JSON.parse(localStorage.getItem(KEY)); } catch { saved = null; }
+  boxes.forEach((b) => { b.checked = saved ? !!saved[b.id] : b.dataset.default === "1"; });
+
+  function updateChecklist() {
+    const done = boxes.filter((b) => b.checked).length;
+    boxes.forEach((b) => b.closest("li").classList.toggle("done", b.checked));
+    document.getElementById("check-bar").style.width = (done / boxes.length) * 100 + "%";
+    document.getElementById("check-count").textContent = `${done} / ${boxes.length} منجز`;
+    try { localStorage.setItem(KEY, JSON.stringify(Object.fromEntries(boxes.map((b) => [b.id, b.checked])))); } catch { /* ignore */ }
+  }
+  boxes.forEach((b) => b.addEventListener("change", updateChecklist));
+  updateChecklist();
+})();
+</script>
+</body>
+</html>
